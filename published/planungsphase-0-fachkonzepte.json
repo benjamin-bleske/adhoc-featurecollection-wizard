@@ -90,7 +90,7 @@
       ],
       "layerInfo": {
         "title": "Planungsphase 0: Fachkonzepte",
-        "description": "In diesem Schritt werden räumlich unterschiedlich aufgelöste Konsequenzen aus Fachkonzepten oder Gutachten im Prozess verankert.\nProjektbereich pb-86ab590c, gemeinsam veröffentlicht mit allen Planungsphase-Styles.\nGesamtbewertung der Bodenfunktionen: Gesamtbewertung der Bodenfunktionen in Wuppertal. (Quelle: Stadt Wuppertal, tiles.cismet.de/bodenfunktion)\nEignung dezentrale Wärmeversorgung: Eignungsgebiete für dezentrale Wärmeversorgung (kommunale Wärmeplanung Wuppertal). (Quelle: Stadt Wuppertal, tiles.cismet.de/kwp_dezentral)\nStadtbaumkonzept: Geplante Baumstandorte und Baumarten des Stadtbaumkonzepts (Pflanzsaison 26/27). (Quelle: Stadt Wuppertal, tiles.cismet.de/stadtbaumkonzept)",
+        "description": "In diesem Schritt werden räumlich unterschiedlich aufgelöste Konsequenzen aus Fachkonzepten oder Gutachten im Prozess verankert.\n<br/><br/>\nProjektbereich pb-86ab590c, gemeinsam veröffentlicht mit allen Planungsphase-Styles.\nGesamtbewertung der Bodenfunktionen: Gesamtbewertung der Bodenfunktionen in Wuppertal. (Quelle: Stadt Wuppertal, tiles.cismet.de/bodenfunktion)\nEignung dezentrale Wärmeversorgung: Eignungsgebiete für dezentrale Wärmeversorgung (kommunale Wärmeplanung Wuppertal). (Quelle: Stadt Wuppertal, tiles.cismet.de/kwp_dezentral)\nStadtbaumkonzept: Geplante Baumstandorte und Baumarten des Stadtbaumkonzepts (Pflanzsaison 26/27). (Quelle: Stadt Wuppertal, tiles.cismet.de/stadtbaumkonzept)",
         "links": [
           {
             "url": "https://tiles.cismet.de/bodenfunktion/style.json",
