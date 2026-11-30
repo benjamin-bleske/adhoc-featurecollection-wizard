@@ -19,6 +19,31 @@
       }
     },
     "carmaConf": {
+      "dynamicStyling": [
+        {
+          "type": "list",
+          "label": "Fachdaten",
+          "default": "nur",
+          "showIcon": false,
+          "options": [
+            {
+              "id": "nur",
+              "title": "Nur Projektbereich",
+              "vis_strassenhierarchie": "none"
+            },
+            {
+              "id": "strassenhierarchie",
+              "title": "Straßenhierarchie",
+              "vis_strassenhierarchie": "visible"
+            }
+          ],
+          "targets": {
+            "vis_strassenhierarchie": [
+              "layers.fd-strassenhierarchie.layout.visibility"
+            ]
+          }
+        }
+      ],
       "tools": [
         {
           "kind": "zoomToExtent",
@@ -35,8 +60,16 @@
       ],
       "layerInfo": {
         "title": "Planungsphase 0: Erschließung",
-        "description": "Projektbereich pb-86ab590c, gemeinsam veröffentlicht mit allen Planungsphase-Styles.\nErschließung bezeichnet im deutschen Bau- und Planungsrecht die Gesamtheit aller Maßnahmen, die ein unbebautes Grundstück überhaupt erst bebaubar und nutzbar machen. Noch ohne Fachdaten.",
+        "description": "In diesem Schritt können Manipulationen am DGM und DOM vorgenommen werden. Bei der Fläche Blombach-Süd ist etwa relevant herauszufinden, wie viel Boden in m3 wegtransportiert werden müsste, um die Fläche eben herzurichten. Bei diesem Schritt sind aber auch das Hochziehen von abstrakten 3D-Kuben, das Begrünen einzelner Seiten oder Dächer und das Platzieren von Bäumen möglich. (Simcity-Simulationen) Die Simcity-Simulationen dienen nachher als Datei zur Erzeugung des statischen Treibers. Zusätzlich wird das bestehende Straßennetz mit der Straßenhierarchie (Bundesautobahnen, Hauptverkehrsstraße, Haupterschließungsstraße, Wohn-/Anliegerstraße, Verkehrsberuhigter Bereich, Fußgängergeschäftsstraße, Hauptgeschäftsstraße) bereitgestellt, sowie die Luftbildschrägaufnahmen.\nProjektbereich pb-86ab590c, gemeinsam veröffentlicht mit allen Planungsphase-Styles.\nErschließung bezeichnet im deutschen Bau- und Planungsrecht die Gesamtheit aller Maßnahmen, die ein unbebautes Grundstück überhaupt erst bebaubar und nutzbar machen.\nStraßenhierarchie: Straßenhierarchie auf Grundlage des Straßennetzes aus dem Wuppertaler Verkehrsmodell, Beschlussstand Dezember 2024. (Quelle: Stadt Wuppertal, maps.wuppertal.de/verkehr)\nBilder in der Infobox: Schrägluftbild 03/2024: CC BY 4.0, DigiTal Zwilling / Geoportal Wuppertal.",
         "links": [
+          {
+            "url": "https://maps.wuppertal.de/verkehr?REQUEST=GetCapabilities&SERVICE=WMS",
+            "text": "Straßenhierarchie (GetCapabilities)"
+          },
+          {
+            "url": "https://maps.wuppertal.de/verkehr?service=WMS&version=1.1.1&request=GetLegendGraphic&format=image/png&layer=strassenhierarchie",
+            "text": "Straßenhierarchie (Legende)"
+          },
           {
             "url": "https://raw.githubusercontent.com/benjamin-bleske/adhoc-featurecollection-wizard/main/published/planungsphase-0-planungsrecht.json",
             "text": "Planungsphase 0: Planungsrecht (Style)"
@@ -61,12 +94,26 @@
         "keywords": [
           "adhoc",
           "pb-86ab590c",
-          "carmaconf://infoBoxMapping:function createInfoBoxInfo(p){ var M = {  }; var sl = p.carmaInfo && p.carmaInfo.sourceLayer; if (sl && M[sl]) { return M[sl](p); } var e = function (x) { return String(x).split('&').join('&amp;').split('<').join('&lt;'); }; var t = ((p.info_text || '') + '\\n' + (p.info_erschliessung || '')).split('\\n').filter(function (l) { return l; }).map(function (l) { var i = l.indexOf(': '); return i > 0 && i < 48 ? '<b>' + e(l.slice(0, i + 1)) + '</b>' + e(l.slice(i + 1)) : e(l); }).join('<br/>'); return { title: p.info_title, additionalInfo: '<html>' + \"In diesem Schritt können Manipulationen am DGM und DOM vorgenommen werden. Bei der Fläche Blombach-Süd ist etwa relevant herauszufinden, wie viel Boden in m3 wegtransportiert oder wo andershin geschoben werden müsste, um die Fläche eben herzurichten. Bei diesem Schritt sind aber auch das Hochziehen von abstrakten 3D-Kuben, das Begrünen einzelner Seiten oder Dächer und das Platzieren von Bäumen möglich. (Simcity-Simulationen)<br/><br/>\" + t + \"\" + '</html>' }; }"
+          "carmaconf://infoBoxMapping:function createInfoBoxInfo(p){ var M = {  }; var sl = p.carmaInfo && p.carmaInfo.sourceLayer; if (sl && M[sl]) { return M[sl](p); } var f = ['nord', 'ost', 'sued', 'west'].map(function (r) { return p['schraegbild_' + r]; }).filter(Boolean); var e = function (x) { return String(x).split('&').join('&amp;').split('<').join('&lt;'); }; var t = ((p.info_text || '') + '\\n' + (p.info_erschliessung || '')).split('\\n').filter(function (l) { return l; }).map(function (l) { var i = l.indexOf(': '); return i > 0 && i < 48 ? '<b>' + e(l.slice(0, i + 1)) + '</b>' + e(l.slice(i + 1)) : e(l); }).join('<br/>'); return { title: p.info_title, foto: f[0], fotos: f.length ? f : undefined, additionalInfo: '<html>' + \"In diesem Schritt können Manipulationen am DGM und DOM vorgenommen werden. Bei der Fläche Blombach-Süd ist etwa relevant herauszufinden, wie viel Boden in m3 wegtransportiert werden müsste, um die Fläche eben herzurichten. Bei diesem Schritt sind aber auch das Hochziehen von abstrakten 3D-Kuben, das Begrünen einzelner Seiten oder Dächer und das Platzieren von Bäumen möglich. (Simcity-Simulationen) Die Simcity-Simulationen dienen nachher als Datei zur Erzeugung des statischen Treibers. Zusätzlich wird das bestehende Straßennetz mit der Straßenhierarchie (Bundesautobahnen, Hauptverkehrsstraße, Haupterschließungsstraße, Wohn-/Anliegerstraße, Verkehrsberuhigter Bereich, Fußgängergeschäftsstraße, Hauptgeschäftsstraße) bereitgestellt, sowie die Luftbildschrägaufnahmen.<br/><br/>\" + t + \"\" + '</html>' }; }"
         ]
       }
     }
   },
   "sources": {
+    "fd-strassenhierarchie": {
+      "type": "raster",
+      "tileSize": 256,
+      "bounds": [
+        7.210843,
+        51.220449,
+        7.241275,
+        51.239505
+      ],
+      "attribution": "Stadt Wuppertal, maps.wuppertal.de/verkehr",
+      "tiles": [
+        "https://maps.wuppertal.de/verkehr?service=WMS&version=1.1.1&request=GetMap&layers=strassenhierarchie&styles=&format=image/png&transparent=true&srs=EPSG:3857&width=256&height=256&bbox={bbox-epsg-3857}"
+      ]
+    },
     "adhoc": {
       "type": "geojson",
       "data": {
@@ -491,7 +538,11 @@
               ],
               "steckbrief": "https://tiles.cismet.de/potenzialflaechenreport/gewerbeflaechen/Steckbrief.239.pdf",
               "info_title": "Gewerbepotenzialfläche: Blombach-Süd",
-              "info_text": "Nummer: 9-0211-0\nGemarkung: Ronsdorf\nFlur: 69\nFlurstücke 24, 25, 27, 32, 33, 34, 35, 39, 40, 41, 46, 47, 48, 49, 50, 90, 91, 98, 113, 119, 122, 127, 129, 141, 142, 143, 155, 156, 157, 159, 160, 161, 162, 164, 165, 167 und 168\nGröße: ca. 260.800 m²"
+              "info_text": "Nummer: 9-0211-0\nGemarkung: Ronsdorf\nFlur: 69\nFlurstücke 24, 25, 27, 32, 33, 34, 35, 39, 40, 41, 46, 47, 48, 49, 50, 90, 91, 98, 113, 119, 122, 127, 129, 141, 142, 143, 155, 156, 157, 159, 160, 161, 162, 164, 165, 167 und 168\nGröße: ca. 260.800 m²",
+              "schraegbild_nord": "https://raw.githubusercontent.com/benjamin-bleske/adhoc-featurecollection-wizard/main/published/img/schraegbild-nord-pb-86ab590c-1.jpg",
+              "schraegbild_ost": "https://raw.githubusercontent.com/benjamin-bleske/adhoc-featurecollection-wizard/main/published/img/schraegbild-ost-pb-86ab590c-1.jpg",
+              "schraegbild_sued": "https://raw.githubusercontent.com/benjamin-bleske/adhoc-featurecollection-wizard/main/published/img/schraegbild-sued-pb-86ab590c-1.jpg",
+              "schraegbild_west": "https://raw.githubusercontent.com/benjamin-bleske/adhoc-featurecollection-wizard/main/published/img/schraegbild-west-pb-86ab590c-1.jpg"
             }
           }
         ]
@@ -499,6 +550,20 @@
     }
   },
   "layers": [
+    {
+      "id": "fd-strassenhierarchie",
+      "type": "raster",
+      "source": "fd-strassenhierarchie",
+      "layout": {
+        "visibility": "none"
+      },
+      "paint": {
+        "raster-opacity": 1
+      },
+      "metadata": {
+        "fachdaten": "Straßenhierarchie"
+      }
+    },
     {
       "id": "adhoc-fill",
       "type": "fill",

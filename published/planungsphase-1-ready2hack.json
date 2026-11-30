@@ -103,7 +103,7 @@
         "keywords": [
           "adhoc",
           "pb-86ab590c",
-          "carmaconf://infoBoxMapping:function createInfoBoxInfo(p){ var e = function (x) { return String(x).split('&').join('&amp;').split('<').join('&lt;'); }; return { header: 'Planungsphase 1: Ready2hack', headerColor: p.farbe, title: p.name, subtitle: 'Ressort ' + p.ressort + ': ' + p.ressort_name, additionalInfo: '<html><b>Lage:</b> ' + e(p.lage) + '<br/><b>Beitrag:</b> ' + e(p.beitrag) + '<br/><small>Stellungnahme, Datenangebot und Diskussion im Datenblatt (Info-Symbol).</small>' + (p.bild ? '<br/><img src=\\'' + p.bild + '\\' alt=\\'Schlagloch\\' style=\\'width:100%;margin-top:6px\\'/><br/><small>' + e(p.bild_hinweis) + '</small>' : '') + '</html>', genericLinks: [{ url: p.datenblatt, tooltip: 'Datenblatt', iconname: 'info' }] }; }"
+          "carmaconf://infoBoxMapping:function createInfoBoxInfo(p){ var e = function (x) { return String(x).split('&').join('&amp;').split('<').join('&lt;'); }; return { header: 'Planungsphase 1: Ready2hack', headerColor: p.farbe, title: p.ressort_name, additionalInfo: '<html><ul>' + String(p.hinweise || '').split(String.fromCharCode(10)).map(function (h) { return '<li>' + e(h) + '</li>'; }).join('') + '</ul></html>', genericLinks: [{ url: p.datenblatt, tooltip: 'Datenblatt', iconname: 'info' }] }; }"
         ]
       }
     }
@@ -124,6 +124,7 @@
               "farbe": "#e8590c",
               "lage": "Mitte der Ausdehnung des Geltungsbereichs",
               "verschoben_m": 0,
+              "hinweise": "Zentrale Versorgungsbereiche beachten: zentrenrelevanter Einzelhandel gehört in die Zentren\nBedarf anhand der Bestandsstatistik zu Gebäuden und Wohnungen nachweisen\nBei überörtlicher Wirkung frühzeitig die regionale Abstimmung suchen",
               "beitrag": "Einordnung des Vorhabens in die gesamtstädtische Stadtentwicklung und die Zentralen Versorgungsbereiche (Einzelhandel, Nahversorgung)",
               "datenblatt": "https://benjamin-bleske.github.io/adhoc-featurecollection-wizard/published/twinflow-datenblatt.html#twinflow-101",
               "info_title": "TwinFlow 101",
@@ -146,6 +147,7 @@
               "farbe": "#7b3fa0",
               "lage": "20 % der Ost-West-Ausdehnung westlich der Mitte",
               "verschoben_m": 0,
+              "hinweise": "Amtlichen Lageplan und Fortführungsvermessungen frühzeitig beauftragen\nAuszug Planungsrecht und Baulastenverzeichnis vor der Entwurfsplanung einholen\nNach Fertigstellung ist die Gebäudeeinmessung erforderlich\nGeodaten (ALKIS, Höhenlinien, Stadtkarten) über das Geodatenzentrum beziehen",
               "beitrag": "Amtliche Grundlagen: Flurstücke, Gebäude und tatsächliche Nutzung (ALKIS), Adressen, Straßenverzeichnis, Stadtkarten",
               "datenblatt": "https://benjamin-bleske.github.io/adhoc-featurecollection-wizard/published/twinflow-datenblatt.html#twinflow-102",
               "info_title": "TwinFlow 102",
@@ -168,6 +170,7 @@
               "farbe": "#0b6bcb",
               "lage": "20 % der Ost-West-Ausdehnung östlich der Mitte",
               "verschoben_m": 0,
+              "hinweise": "Baumbestand aufnehmen, Wurzel- und Kronenbereiche schützen\nErsatzpflanzungen mit Pflanzliste und Standortansprüchen abstimmen\nKleingartenanlagen und Grünflächen im Umfeld während der Bauzeit schonen",
               "beitrag": "Freiraum im Umfeld: Kleingartenanlagen und Grünflächen",
               "datenblatt": "https://benjamin-bleske.github.io/adhoc-featurecollection-wizard/published/twinflow-datenblatt.html#twinflow-103",
               "info_title": "TwinFlow 103",
@@ -190,6 +193,7 @@
               "farbe": "#d4a000",
               "lage": "20 % der Nord-Süd-Ausdehnung nördlich der Mitte, auf die nächstgelegene Stelle innerhalb des Geltungsbereichs verschoben (ca. 35 m)",
               "verschoben_m": 35,
+              "hinweise": "Stellplatznachweis mit Bewohnerparkzonen und City-Parkzonen abstimmen\nRadabstellanlagen und ÖPNV-Anbindung (P+R, B+R, Nahverkehrsplan) nachweisen\nStraßenbeleuchtung im Bestand beachten\nFahrbahnschäden (Schlagloch) vor Baubeginn instand setzen, Zustand per Beweissicherung dokumentieren",
               "beitrag": "Erschließung und Verkehrsberuhigung: Tempo-30-Zonen",
               "datenblatt": "https://benjamin-bleske.github.io/adhoc-featurecollection-wizard/published/twinflow-datenblatt.html#twinflow-104",
               "bild": "https://benjamin-bleske.github.io/adhoc-featurecollection-wizard/published/img/schlagloch-104.jpg",
@@ -214,6 +218,7 @@
               "farbe": "#c2255c",
               "lage": "20 % der Nord-Süd-Ausdehnung südlich der Mitte",
               "verschoben_m": 0,
+              "hinweise": "Bauvorlagen vollständig und rechtzeitig einreichen\nBaudenkmäler und Denkmalbereichssatzungen im Umfeld prüfen (Umgebungsschutz)\nGestaltungsanforderungen aus Erhaltungs- und Gestaltungssatzungen beachten",
               "beitrag": "Denkmalschutz: Baudenkmäler und Denkmalbereichssatzungen (rechtsverbindlich und nicht rechtsverbindlich) im Umfeld",
               "datenblatt": "https://benjamin-bleske.github.io/adhoc-featurecollection-wizard/published/twinflow-datenblatt.html#twinflow-105",
               "info_title": "TwinFlow 105",
@@ -236,6 +241,7 @@
               "farbe": "#2b8a3e",
               "lage": "40 % der Ost-West-Ausdehnung östlich der Mitte (zwei Schritte von 20 %)",
               "verschoben_m": 0,
+              "hinweise": "NO2-Belastung und Umweltzone bei Verkehrs- und Baustellenplanung beachten\nBetroffenheit von Landschaftsplan und Schutzgebieten prüfen\nHochwassergefahrenkarte und Starkregensimulation auswerten\nEntwässerungs- und Rückhaltekonzept nachweisen, Gründach- und Solarkataster nutzen",
               "beitrag": "Immissionsschutz: Luftqualität (NO2-Passivsammler, Luftmessstationen) und Umweltzonen",
               "datenblatt": "https://benjamin-bleske.github.io/adhoc-featurecollection-wizard/published/twinflow-datenblatt.html#twinflow-106",
               "info_title": "TwinFlow 106",
