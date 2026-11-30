@@ -86,7 +86,7 @@ const Publish = (() => {
       metadata: {
         adhoc: { projektbereich: pbId, styles: FILES },
         carmaConf: { ...(ds.length && { dynamicStyling: ds }), ...zoomTool(bounds),
-          layerInfo: { title: g.title, description: [`Projektbereich ${pbId}, gemeinsam veröffentlicht mit allen Planungsphase-Styles.`, ...(g.description ? [g.description] : []), ...Fachdaten.describe(ids)].join('\n'), links, keywords } },
+          layerInfo: { title: g.title, description: [...(g.vorspann ? [g.vorspann] : []), `Projektbereich ${pbId}, gemeinsam veröffentlicht mit allen Planungsphase-Styles.`, ...(g.description ? [g.description] : []), ...Fachdaten.describe(ids)].join('\n'), links, keywords } },
       },
       sources: { ...fd.sources, adhoc: { type: 'geojson', data: fcFor(fc, ['info_' + gid], pbId) } },
       layers: [

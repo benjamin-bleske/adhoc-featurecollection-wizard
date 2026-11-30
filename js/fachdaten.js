@@ -8,7 +8,9 @@ const Fachdaten = (() => {
 
   // Styles der Planungsphase 0 im Geoportal: "Planungsrecht", "Fachkonzepte" und "Erschließung" (noch ohne Fachdaten)
   const GROUPS = {
-    planungsrecht: { title: 'Planungsphase 0: Planungsrecht', file: 'published/planungsphase-0-planungsrecht.json' },
+    planungsrecht: { title: 'Planungsphase 0: Planungsrecht', file: 'published/planungsphase-0-planungsrecht.json',
+      // steht im Inhalt (Abstract) ganz oben
+      vorspann: 'In diesem Schritt markiert der Planer einen Projektbereich und macht grundsätzliche planungsrechtliche Abfragen zum FNP, Regionalplan, LEP, bestehenden B-Plan-Verfahren und landschafts- und naturschutzrechtlichen Fragestellungen. Die Infobox zeigt in diesem Beispiel eine kurze Antwort auf die beschriebenen Fragestellungen.' },
     fachkonzepte: { title: 'Planungsphase 0: Fachkonzepte', file: 'published/planungsphase-0-fachkonzepte.json' },
     erschliessung: { title: 'Planungsphase 0: Erschließung', file: 'published/planungsphase-0-erschliessung.json',
       description: 'Erschließung bezeichnet im deutschen Bau- und Planungsrecht die Gesamtheit aller Maßnahmen, die ein unbebautes Grundstück überhaupt erst bebaubar und nutzbar machen. Noch ohne Fachdaten.',
