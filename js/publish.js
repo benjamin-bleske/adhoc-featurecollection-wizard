@@ -85,7 +85,7 @@ const Publish = (() => {
     const fd = Fachdaten.toStyleParts(ids, bounds);
     const ds = Fachdaten.toDynamicStyling(ids, fd.byEntry);
     const links = [...Fachdaten.links(ids), ...siblings(gid)];
-    const keywords = ['adhoc', pbId, `carmaconf://infoBoxMapping:${Fachdaten.infoboxMapping(ids, { extraKey: 'info_' + gid, intro: g.infoText })}`];
+    const keywords = ['adhoc', pbId, `carmaconf://infoBoxMapping:${Fachdaten.infoboxMapping(ids, { extraKey: 'info_' + gid, ohneFlaechenangaben: g.ohneFlaechenangaben })}`];
     return {
       version: 8, name: g.title,
       ...(fd.sprite && { sprite: fd.sprite }), ...(fd.glyphs && { glyphs: fd.glyphs }),
@@ -103,17 +103,23 @@ const Publish = (() => {
   }
 
   // Infobox für Objekte des Entwurfs (Features mit `kind`); Header zeigt die gewählte Ebene
-  const ENTWURF_INFOBOX = "function createInfoBoxInfo(p){ var n = { gruen: 'Grünfläche mit Hecke', strasse: 'Privatstraße', parken: 'Stellplätze', parken_braun: 'Stellplätze (gepflastert)', haus: p.titel, baum: 'Baum', strassenachse: 'Privatstraße' }; return { header: 'Geltungsbereich und Entwurf', headerColor: '#5d7430', title: n[p.kind] || 'Entwurf', additionalInfo: p.text || '' }; }";
+  const ENTWURF_INFOBOX = "function createInfoBoxInfo(p){ var n = { gruen: 'Grünfläche', haus: p.titel, wind: 'Windfeld (simuliert)', hitze: 'Hitzeinsel (simuliert)' }; return { header: 'Geltungsbereich und Entwurf', headerColor: '#5d7430', title: n[p.kind] || 'Entwurf', additionalInfo: p.text || '' }; }";
+
+  const READY2USE_VORSPANN = 'In diesem Schritt werden entweder Architekturentwürfe von Investoren übernommen oder alternativ der Entwurf, der in P0: Erschließung erstellt wurde. Beide Entwürfe können anschließend in Palm4U übergeben werden und simuliert werden.';
 
   // Style "Planungsphase 1: Ready2Use": Geltungsbereich (Geometrie des Projektbereichs, schwarz gestrichelt) und der daraus berechnete Entwurf
-  // (js/entwurf.js). Im Dropdown des Layer-Buttons: "Geltungsbereich" (nur Umriss) oder "Geltungsbereich und Entwurf".
+  // (js/entwurf.js). Im Dropdown des Layer-Buttons: "Geltungsbereich" (nur Umriss), "Geltungsbereich und Entwurf",
+  // dazu zwei erfundene Simulationsbilder (js/simulation.js): Windfeld und Hitzeinsel.
   function ready2useStyle(fc, bounds, pbId, design) {
-    const title = TITLES.ready2use, st = design.stats;
-    const entLayers = Entwurf.layers('entwurf').map(l => ({ ...l, layout: { ...l.layout, visibility: 'none' } })); // Standard: nur Geltungsbereich
-    const ids = entLayers.map(l => l.id);
+    const title = TITLES.ready2use;
+    const versteckt = l => ({ ...l, layout: { ...l.layout, visibility: 'none' } }); // Standard: nur Geltungsbereich
+    const gruppen = { entwurf: Entwurf.layers('entwurf'), wind: Simulation.windLayers('simulation'), hitze: Simulation.hitzeLayers('simulation') };
+    const option = (id, titel, an) => ({ id, title: titel, ...Object.fromEntries(Object.keys(gruppen).map(g => [`vis_${g}`, an.includes(g) ? 'visible' : 'none'])) });
     const options = [
-      { id: 'geltungsbereich', title: 'Geltungsbereich', vis_entwurf: 'none' },
-      { id: 'geltungsbereich_entwurf', title: 'Geltungsbereich und Entwurf', vis_entwurf: 'visible' },
+      option('geltungsbereich', 'Geltungsbereich', []),
+      option('geltungsbereich_entwurf', 'Geltungsbereich und Entwurf', ['entwurf']),
+      option('windfeld', 'Windfeld (simuliert)', ['entwurf', 'wind']),
+      option('hitzeinsel', 'Hitzeinsel (simuliert)', ['entwurf', 'hitze']),
     ];
     const geltung = Fachdaten.infoboxMapping([], { title: 'Geltungsbereich', intro: READY2USE_TEXT });
     // eine Funktion für beide Objektarten: Entwurfs-Features tragen `kind`, der Geltungsbereich nicht
@@ -123,15 +129,16 @@ const Publish = (() => {
       version: 8, name: title,
       glyphs: 'https://tiles.cismet.de/fonts/{fontstack}/{range}.pbf',
       metadata: {
-        adhoc: { projektbereich: pbId, entwurf: st },
+        adhoc: { projektbereich: pbId, entwurf: design.stats },
         carmaConf: { ...zoomTool(bounds),
-          dynamicStyling: [{ type: 'list', label: 'Ebene', default: 'geltungsbereich', showIcon: false, options, targets: { vis_entwurf: ids.map(id => `layers.${id}.layout.visibility`) } }],
-          layerInfo: { title, description: `Geltungsbereich zum Projektbereich ${pbId} (gleiche Geometrie wie der Projektbereich). Ebene „Geltungsbereich und Entwurf“: Bebauungsentwurf (Lageplan) mit ${st.haeuser} Reihenhaus-Zeilen (${st.einheiten} Einheiten), ${st.stellplaetze} Stellplätzen und ${st.baeume} Bäumen, berechnet aus der Geometrie (js/entwurf.js), immer synchron mit dem Geltungsbereich.`,
+          dynamicStyling: [{ type: 'list', label: 'Ebene', default: 'geltungsbereich', showIcon: false, options,
+            targets: Object.fromEntries(Object.entries(gruppen).map(([g, ls]) => [`vis_${g}`, ls.map(l => `layers.${l.id}.layout.visibility`)])) }],
+          layerInfo: { title, description: [READY2USE_VORSPANN, `Geltungsbereich zum Projektbereich ${pbId} (gleiche Geometrie wie der Projektbereich). Ebene „Geltungsbereich und Entwurf“: Schema mit einem Haus in der Mitte, die übrige Fläche ist grün (js/entwurf.js).`, 'Die Ebenen „Windfeld“ und „Hitzeinsel“ sind erfundene Beispielbilder (simuliert), keine Ergebnisse aus PALM-4U oder einer anderen Simulation.'].join('\n'),
             links: siblings('ready2use'), keywords: ['adhoc', pbId, `carmaconf://infoBoxMapping:${infobox}`] } },
       },
-      sources: { adhoc: { type: 'geojson', data: fcFor(fc, [], pbId) }, entwurf: { type: 'geojson', data: design } },
-      // Reihenfolge: unsichtbare Trefferfläche, Entwurf (klickbar, wenn sichtbar), Umriss oben
-      layers: [fill, ...entLayers, line],
+      sources: { adhoc: { type: 'geojson', data: fcFor(fc, [], pbId) }, entwurf: { type: 'geojson', data: design }, simulation: { type: 'geojson', data: Simulation.build(fc, design) } },
+      // Reihenfolge: unsichtbare Trefferfläche, Entwurf, Simulationsbilder (klickbar, wenn sichtbar), Umriss oben
+      layers: [fill, ...Object.values(gruppen).flat().map(versteckt), line],
     };
   }
 

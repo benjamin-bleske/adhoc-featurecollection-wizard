@@ -15,9 +15,9 @@ Sie tragen dieselbe Projektbereich-ID (`pb-…`) und verweisen in `layerInfo.lin
 | Style (Titel im Geoportal) | Datei | Inhalt |
 |---|---|---|
 | **Planungsphase 0: Planungsrecht** | `published/planungsphase-0-planungsrecht.json` | roter gestrichelter Umriss + Dropdown: FNP Hauptnutzungen, WMS Regionalplan NRW, WMS Landesentwicklungsplan NRW, B-Plan-Verfahren (rechtsverbindlich), Landschafts- und Naturschutz |
-| **Planungsphase 0: Erschließung** | `published/planungsphase-0-erschliessung.json` | roter gestrichelter Umriss + Dropdown: Straßenhierarchie; in der Infobox ein fester Text zu DGM/DOM-Manipulationen und Simulationen und Schrägluftbilder aus vier Richtungen. Erschließung bezeichnet im deutschen Bau- und Planungsrecht die Gesamtheit aller Maßnahmen, die ein unbebautes Grundstück überhaupt erst bebaubar und nutzbar machen |
+| **Planungsphase 0: Erschließung** | `published/planungsphase-0-erschliessung.json` | roter gestrichelter Umriss + Dropdown: Straßenhierarchie; ein fester Text zu DGM/DOM-Manipulationen und Simulationen im Abstract; in der Infobox die Straßen-Legende und Schrägluftbilder aus vier Richtungen. Erschließung bezeichnet im deutschen Bau- und Planungsrecht die Gesamtheit aller Maßnahmen, die ein unbebautes Grundstück überhaupt erst bebaubar und nutzbar machen |
 | **Planungsphase 0: Fachkonzepte** | `published/planungsphase-0-fachkonzepte.json` | roter gestrichelter Umriss + Dropdown: Gesamtbewertung der Bodenfunktionen, Eignung dezentrale Wärmeversorgung, Stadtbaumkonzept |
-| **Planungsphase 1: Ready2Use** | `published/planungsphase-1-ready2use.json` | Geltungsbereich (gleiche Geometrie wie der Projektbereich, **schwarz** gestrichelt) und der daraus berechnete **Entwurf**; Dropdown am Layer-Button: **„Geltungsbereich“** / **„Geltungsbereich und Entwurf“** |
+| **Planungsphase 1: Ready2Use** | `published/planungsphase-1-ready2use.json` | Geltungsbereich (gleiche Geometrie wie der Projektbereich, **schwarz** gestrichelt) und das daraus berechnete **Entwurfsschema**; Dropdown am Layer-Button: **„Geltungsbereich“** / **„Geltungsbereich und Entwurf“** / **„Windfeld (simuliert)“** / **„Hitzeinsel (simuliert)“** |
 | **Planungsphase 1: Ready2hack** | `published/planungsphase-1-ready2hack.json` | sechs Punkte **TwinFlow 101 bis 106** (je Ressort einer), per **Filter-Button** im Layer-Chip einzeln schaltbar, mit **Datenblatt** |
 | **Planungsphase 2: Zukunftsvision** | `published/planungsphase-2-zukunftsvision.json` | Flächengedächnis: Geltungsbereich mit **doppelter Fläche** (rot gestrichelt), heutiger Projektbereich (schwarze Linie), Entwurf in Bauabschnitten; Dropdown wie Ready2Use |
 | (Datenblatt) | `published/twinflow-datenblatt.html`, `published/twinflow-ressorts.json` | Datenblatt zu den TwinFlows (HTML, per GitHub Pages) und seine Daten |
@@ -29,13 +29,10 @@ Alle haben eine Lupe (`zoomToExtent`) im Layer-Chip. Ready2Use liegt auf demselb
 Die Infobox zeigt immer den festen Satz „Der TwinFlow Umlauf wurde am 24. November 2026 von Benjamin Bleske gestartet.“ (Konstante `READY2USE_TEXT` in `js/publish.js`), darunter Gemarkung, Flur, Flurstück(e), Größe.
 
 ### Planungsphase 1: Ready2Use – Entwurf
-Im Style „Planungsphase 1: Ready2Use“ steckt auch der Bebauungsentwurf (zweite Ebene im Dropdown, „Geltungsbereich und Entwurf“). Ein Bebauungsentwurf im Stil eines Reihenhaus-Lageplans (grüne Flächen mit dunkler Hecke, weiße Reihenhaus-Zeilen mit Teilung der Einheiten, graue Privatstraße, Stellplatzreihen, braun gepflasterte Stellplätze, Bäume, Beschriftungen).
-Er wird in `js/entwurf.js` **rein rechnerisch** (im Browser beim Publishen, nicht auf einem Server; siehe [docs/architektur.md](docs/architektur.md)) (ohne Zufall, ohne Bildmodell) aus der Geometrie von Ready2Use erzeugt und deshalb bei jedem Publishen im selben Commit mit angepasst:
-- Hauptachse per Hauptkomponentenanalyse der Eckpunkte; das Layout liegt auf dem orientierten Rechteck der Fläche.
-- Maßstab des Entwurfs (Modul) folgt der Breite, die Zahl der Hausblöcke der Länge; alles wird auf den Geltungsbereich zugeschnitten.
-- Häuser nur, wo ein Block (5 bis 1 Einheiten) vollständig in die Fläche passt, sonst keine.
-- Ergebnis als Vektor: Stellplätze, Straße, Grünflächen, Häuser (Polygone), Teilungslinien, Bäume, Beschriftungen; Kennzahlen in `metadata.adhoc.entwurf`.
-- Bei sehr kleinen (< 6 m) oder stark zerschnittenen Flächen bleibt der Entwurf sparsam oder leer.
+Die zweite Ebene im Dropdown („Geltungsbereich und Entwurf“) ist ein **Schema**: ein Haus in der Mitte, die übrige Fläche grün. Es wird in `js/entwurf.js` rein rechnerisch (im Browser beim Publishen, ohne Zufall) aus der Geometrie erzeugt. Liegt die Mitte außerhalb der Fläche, rückt das Haus auf die nächste passende Stelle.
+
+### Planungsphase 1: Ready2Use – Windfeld und Hitzeinsel (gefälscht)
+`js/simulation.js` erzeugt zwei **erfundene Beispielbilder** als Vektor-Raster: ein Windfeld (Farbe = Geschwindigkeit, Pfeile = Richtung, Umströmung und Nachlauf am Haus) und eine Hitzeinsel. Sie sind **keine Ergebnisse aus PALM-4U** oder einer anderen Simulation und im Dropdown, im Abstract und in der Infobox als „simuliert“ gekennzeichnet.
 
 ### Planungsphase 1: Ready2hack – TwinFlows
 Sechs TwinFlows, je Ressort einer (**Annahme: TwinFlow NNN gehört zum Ressort NNN**), nach festen Abstandsregeln relativ zur Ausdehnung des Geltungsbereichs (umschließendes Rechteck, Web-Mercator-Meter; Schritt = 20 %). Die Geometrie folgt Ready2Use (gleiche FeatureCollection, gleicher Commit):
@@ -112,7 +109,7 @@ Regionalplan und Landesentwicklungsplan zeichnen nur bis ca. 1:8000. Als Kachelq
 ## Infobox im Geoportal
 Klick in den Projektbereich zeigt Gemarkung, Flur, Flurstück(e), Größe und je Style die Fachdaten mit Flächenanteil (bzw. Anzahl):
 - **Planungsrecht:** FNP-Hauptnutzungen, rechtsverbindliche B-Pläne, Landschafts-/Naturschutz (aus den Vector-Tiles), Landesentwicklungsplan (aus dem Kartenbild), Regionalplan (ohne Auswertung), dazu Links zu Legende und Capabilities.
-- **Fachkonzepte:** Bodenfunktion (Flächenanteil), Eignung dezentrale Wärmeversorgung (Flächenanteil), Stadtbaumkonzept (Anzahl Bäume im Bereich).
+- **Fachkonzepte** (ohne Nummer, Gemarkung, Flur, Flurstücke und Größe): Bodenfunktion (Flächenanteil), Eignung dezentrale Wärmeversorgung (Flächenanteil), Stadtbaumkonzept (Anzahl Bäume im Bereich).
 - **Ready2Use (Geltungsbereich):** Gemarkung, Flur, Flurstück(e), Größe.
 - **Ready2hack:** Name, Lage, Beitrag des Ressorts und Info-Symbol zum Datenblatt.
 

@@ -1,17 +1,9 @@
-// Bebauungsentwurf (Lageplan im Stil eines Reihenhaus-Entwurfs) aus dem Projektbereich / Geltungsbereich.
+// Entwurfsschema aus dem Projektbereich / Geltungsbereich: ein Haus in der Mitte, die übrige Fläche ist grün.
 // Rein rechnerisch (kein Zufall): gleiche Geometrie -> gleicher Entwurf, daher immer synchron mit Ready2Use.
-//
-// Aufbau (lokales Koordinatensystem u = Hauptachse des Geltungsbereichs, v = quer dazu):
-//   mittig eine Privatstraße, beidseits Stellplatzreihen, dahinter Grünstreifen mit Reihenhaus-Zeilen (Einheiten mit Teilungslinien),
-//   Bäume zwischen den Stellplatzgruppen, Hecken (dunkle Umrandung der Grünflächen), Beschriftungen.
-// Alle Maße sind auf die Ausdehnung skaliert (Modul f) und werden auf die tatsächliche Fläche zugeschnitten.
+// Die Geometrie-Helfer (frame, toGeoJSON, …) nutzt auch js/vision.js.
 // Benötigt: Fachdaten.merc/unmerc (js/fachdaten.js) und polygonClipping (CDN, index.html).
 const Entwurf = (() => {
   const RAD = Math.PI / 180;
-
-  // Grundmaße in Metern (bei Modul f = 1)
-  const M = { strasse: 5, stellplatzTiefe: 2.5, stellplatzBreite: 2.5, vorgarten: 3, haustiefe: 10, einheitBreite: 5.4, einheitenProHaus: 5, hausLuecke: 6, rand: 2, baumR: 1.4 };
-  const NEEDED_HALF_WIDTH = M.strasse / 2 + M.stellplatzTiefe + M.vorgarten + M.haustiefe + M.rand; // 20 m je Seite
 
   const polysOf = g => g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
   const ringArea = r => Math.abs(r.reduce((s, p, i) => s + (p[0] * r[(i + 1) % r.length][1] - r[(i + 1) % r.length][0] * p[1]), 0) / 2);
@@ -58,113 +50,42 @@ const Entwurf = (() => {
     }));
   }
 
+  // Punkt für das Haus: Mitte der Ausdehnung, sonst der innenliegende Gitterpunkt, der ihr am nächsten ist und genug Platz bietet
   function build(fc) {
     const geoPolys = fc.features.flatMap(f => polysOf(f.geometry));
     if (!geoPolys.length) return empty();
     const P = geoPolys.map(poly => poly.map(ring => ring.map(Fachdaten.merc))); // Mercator
-    const { s, th, L, Wd, toM, rect } = frame(P);
+    const { L, Wd, rect } = frame(P);
     if (L < 6 || Wd < 6) return empty();
-
-    // Modul: Breite bestimmt die Größe, Länge muss mindestens einen Hausblock fassen
-    let f = Math.min(1.5, Math.max(0.15, Wd / (2 * NEEDED_HALF_WIDTH)));
-    const blockLen = () => M.einheitenProHaus * M.einheitBreite * f;
-    const margin = M.rand * f;
-    if (L - 2 * margin < blockLen()) f = Math.max(0.1, (L - 2 * margin) / (M.einheitenProHaus * M.einheitBreite));
-    const bl = blockLen(), gap = M.hausLuecke * f, avail = L - 2 * margin;
-    const nBlocks = Math.max(1, Math.floor((avail + gap) / (bl + gap)));
-    const totalLen = nBlocks * bl + (nBlocks - 1) * gap, start = -totalLen / 2;
-    const uMin = -L / 2 + margin, uMax = L / 2 - margin;
-    const sH = M.strasse * f / 2, bayD = M.stellplatzTiefe * f, bayW = M.stellplatzBreite * f;
-    const plotNear = sH + bayD, vMax = Wd / 2 - margin / 2;
-
-    const feats = [];
-    const clip = (poly, kind, props = {}) => { // auf den Geltungsbereich zuschneiden
-      let res; try { res = polygonClipping.intersection(poly, P); } catch { return; }
-      if (res.length) feats.push({ kind, geometry: res, props });
-    };
-    const keepIfInside = (poly, kind, props = {}) => { // nur vollständig innerhalb
-      let res; try { res = polygonClipping.intersection(poly, P); } catch { return false; }
-      if (!res.length || multiArea(res) < 0.97 * multiArea([poly])) return false;
-      feats.push({ kind, geometry: [poly], props });
-      return true;
-    };
-    const line = (a, b, kind, props = {}) => { // Linie nur, wenn Mitte im Geltungsbereich
-      const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-      if (inside(mid)) feats.push({ kind, geometry: { type: 'LineString', coordinates: [a, b] }, props });
-    };
-    const inside = pt => contains(P, pt);
-
-    // Grünflächen (beidseits, mit Hecke), Straße, Stellplatzreihen
-    for (const sd of [1, -1]) clip(rect(uMin - margin / 2, uMax + margin / 2, sd > 0 ? plotNear : -vMax, sd > 0 ? vMax : -plotNear), 'gruen');
-    clip(rect(uMin, uMax, -sH, sH), 'strasse');
-    feats.push({ kind: 'strassenachse', geometry: { type: 'LineString', coordinates: [toM(uMin, 0), toM(uMax, 0)] }, props: { text: 'Privatstraße' } });
-    const nBays = Math.max(1, Math.floor((uMax - uMin) / bayW));
-    const bays0 = uMin + ((uMax - uMin) - nBays * bayW) / 2;
-    for (const sd of [1, -1]) {
-      clip(rect(bays0, bays0 + nBays * bayW, sd > 0 ? sH : -sH - bayD, sd > 0 ? sH + bayD : -sH), 'parken');
-      const brown = sd > 0 ? Math.min(nBays, Math.round(nBays * 0.25)) : Math.min(nBays, Math.round(nBays * 0.15)); // einige Stellplätze gepflastert (braun)
-      if (brown) clip(rect(bays0, bays0 + brown * bayW, sd > 0 ? sH : -sH - bayD, sd > 0 ? sH + bayD : -sH), 'parken_braun');
-      for (let i = 0; i <= nBays; i++) { // Trennlinien der Stellplätze
-        const u = bays0 + i * bayW; line(toM(u, sd * sH), toM(u, sd * (sH + bayD)), 'stellplatz_linie');
-      }
+    const passt = poly => { try { return multiArea(polygonClipping.intersection(poly, P)) >= 0.999 * multiArea([poly]); } catch { return false; } };
+    const gitter = [];
+    for (let i = -20; i <= 20; i++) for (let j = -20; j <= 20; j++) gitter.push([i * L / 42, j * Wd / 42]);
+    gitter.sort((p, q) => Math.hypot(...p) - Math.hypot(...q));
+    // Hausgröße folgt der Fläche, höchstens 30 x 45 m (Schema); passt es nirgends, wird es kleiner
+    let haus = null, mitte = null;
+    for (let breite = Math.min(30, 0.2 * Math.min(L, Wd)); !haus && breite >= 2; breite *= 0.8) {
+      const l = breite * 1.5;
+      mitte = gitter.find(([u, v]) => passt(rect(u - l / 2, u + l / 2, v - breite / 2, v + breite / 2)));
+      if (mitte) haus = { u: mitte[0], v: mitte[1], l, breite };
     }
-
-    // Reihenhaus-Zeilen: entlang der Straße suchen, wo ein Block (5, sonst 4 … 1 Einheiten) vollständig in den Geltungsbereich passt
-    let haeuser = 0, einheiten = 0, nr = 0;
-    const unit = M.einheitBreite * f;
-    for (const sd of [1, -1]) {
-      const va = sd * (plotNear + M.vorgarten * f), vb = sd * (plotNear + (M.vorgarten + M.haustiefe) * f);
-      const vlo = Math.min(va, vb), vhi = Math.max(va, vb), vm = (va + vb) / 2;
-      let u = start;
-      while (u + unit <= uMax + 1e-6) {
-        let placed = 0;
-        for (let n = M.einheitenProHaus; n >= 1 && !placed; n--) {
-          const ua = u, ub = u + n * unit;
-          if (ub > uMax + 1e-6) continue;
-          const label = `${nr % 2 ? 145 : 120} ${String.fromCharCode(97 + (nr % 6))}`;
-          if (!keepIfInside(rect(ua, ub, vlo, vhi), 'haus', { titel: `Reihenhaus ${label}`, text: `${n} Einheit${n > 1 ? 'en' : ''}` })) continue;
-          placed = n; nr++; haeuser++; einheiten += n;
-          for (let k = 1; k < n; k++) { const uk = ua + k * unit; feats.push({ kind: 'haus_teilung', geometry: { type: 'LineString', coordinates: [toM(uk, va), toM(uk, vb)] }, props: {} }); }
-          feats.push({ kind: 'haus_teilung', geometry: { type: 'LineString', coordinates: [toM(ua, vm), toM(ub, vm)] }, props: {} }); // Firstlinie
-          feats.push({ kind: 'beschriftung', geometry: { type: 'Point', coordinates: toM((ua + ub) / 2, vm) }, props: { text: label } });
-        }
-        u += placed ? placed * unit + gap : unit / 2;
-      }
+    const feats = [{ kind: 'gruen', geometry: P, props: {} }];
+    if (haus) {
+      const { u, v, l, breite } = haus;
+      feats.push({ kind: 'haus', geometry: rect(u - l / 2, u + l / 2, v - breite / 2, v + breite / 2), props: { titel: 'Haus (Schema)' } });
+      const first = rect(u - l / 2, u + l / 2, v, v)[0];
+      feats.push({ kind: 'haus_teilung', geometry: { type: 'LineString', coordinates: [first[0], first[1]] }, props: {} }); // Firstlinie
     }
-
-    // Bäume: zwischen den Stellplatzgruppen entlang der Straße
-    let baeume = 0;
-    for (const sd of [1, -1]) {
-      for (let i = 4; i < nBays; i += 5) {
-        const u = bays0 + i * bayW, v = sd * (sH + bayD + M.baumR * f * 0.9);
-        const r = M.baumR * f * s, [x, y] = toM(u, v);
-        const ring = Array.from({ length: 17 }, (_, k) => [x + r * Math.cos(k / 16 * 2 * Math.PI), y + r * Math.sin(k / 16 * 2 * Math.PI)]);
-        if (inside([x, y])) { feats.push({ kind: 'baum', geometry: [ring], props: { titel: 'Baum' } }); baeume++; }
-      }
-    }
-
-    const features = toGeoJSON(feats);
-    return { type: 'FeatureCollection', features, stats: { haeuser, einheiten, baeume, stellplaetze: 2 * nBays, winkel_grad: +(th / RAD).toFixed(1), modul: +f.toFixed(2) } };
+    return { type: 'FeatureCollection', features: toGeoJSON(feats), stats: { haeuser: haus ? 1 : 0 } };
   }
-  const empty = () => ({ type: 'FeatureCollection', features: [], stats: { haeuser: 0, einheiten: 0, baeume: 0, stellplaetze: 0 } });
+  const empty = () => ({ type: 'FeatureCollection', features: [], stats: { haeuser: 0 } });
 
-  // Layer im Stil des Lageplans (Grün mit dunkler Hecke, weiße Reihenhäuser mit Teilung, graue Privatstraße, braune Pflasterflächen)
+  // Layer des Schemas: grüne Fläche mit dunklem Rand, weißes Haus mit Firstlinie
   const layers = source => [
     { id: 'entwurf-gruen', type: 'fill', source, filter: ['==', ['get', 'kind'], 'gruen'], paint: { 'fill-color': '#a9bd88' } },
     { id: 'entwurf-hecke', type: 'line', source, filter: ['==', ['get', 'kind'], 'gruen'], layout: { 'line-join': 'round' }, paint: { 'line-color': '#5d7430', 'line-width': ['interpolate', ['linear'], ['zoom'], 14, 1.5, 20, 5] } },
-    { id: 'entwurf-strasse', type: 'fill', source, filter: ['==', ['get', 'kind'], 'strasse'], paint: { 'fill-color': '#d8d8d8' } },
-    { id: 'entwurf-parken', type: 'fill', source, filter: ['==', ['get', 'kind'], 'parken'], paint: { 'fill-color': '#ececec' } },
-    { id: 'entwurf-parken-braun', type: 'fill', source, filter: ['==', ['get', 'kind'], 'parken_braun'], paint: { 'fill-color': '#a8795a', 'fill-outline-color': '#5b3d2a' } },
-    { id: 'entwurf-stellplatz-linie', type: 'line', source, filter: ['==', ['get', 'kind'], 'stellplatz_linie'], paint: { 'line-color': '#8d8d8d', 'line-width': ['interpolate', ['linear'], ['zoom'], 14, 0.3, 20, 1.2] } },
     { id: 'entwurf-haus', type: 'fill', source, filter: ['==', ['get', 'kind'], 'haus'], paint: { 'fill-color': '#ffffff' } },
     { id: 'entwurf-haus-rand', type: 'line', source, filter: ['==', ['get', 'kind'], 'haus'], paint: { 'line-color': '#1c1c1c', 'line-width': ['interpolate', ['linear'], ['zoom'], 14, 0.6, 20, 2] } },
     { id: 'entwurf-haus-teilung', type: 'line', source, filter: ['==', ['get', 'kind'], 'haus_teilung'], paint: { 'line-color': '#1c1c1c', 'line-width': ['interpolate', ['linear'], ['zoom'], 14, 0.4, 20, 1.4] } },
-    { id: 'entwurf-baum', type: 'fill', source, filter: ['==', ['get', 'kind'], 'baum'], paint: { 'fill-color': '#86ab62', 'fill-outline-color': '#41602b' } },
-    { id: 'entwurf-baum-rand', type: 'line', source, filter: ['==', ['get', 'kind'], 'baum'], paint: { 'line-color': '#41602b', 'line-width': ['interpolate', ['linear'], ['zoom'], 14, 0.4, 20, 1.5] } },
-    { id: 'entwurf-strassenname', type: 'symbol', source, filter: ['==', ['get', 'kind'], 'strassenachse'],
-      layout: { 'symbol-placement': 'line', 'text-field': ['get', 'text'], 'text-font': ['Open Sans Semibold'], 'text-size': 11, 'text-letter-spacing': 0.05 }, paint: { 'text-color': '#222222', 'text-opacity': ['interpolate', ['linear'], ['zoom'], 16.5, 0, 17.5, 1] } },
-    { id: 'entwurf-hausnummer', type: 'symbol', source, filter: ['==', ['get', 'kind'], 'beschriftung'],
-      layout: { 'text-field': ['get', 'text'], 'text-font': ['Open Sans Semibold'], 'text-size': 11, 'text-allow-overlap': false }, paint: { 'text-color': '#111111', 'text-halo-color': '#ffffff', 'text-halo-width': 1, 'text-opacity': ['interpolate', ['linear'], ['zoom'], 17, 0, 18, 1] } },
   ];
 
   return { build, layers, polysOf, multiArea, contains, frame, toGeoJSON };

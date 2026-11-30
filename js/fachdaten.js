@@ -13,11 +13,13 @@ const Fachdaten = (() => {
     planungsrecht: { title: 'Planungsphase 0: Planungsrecht', file: 'published/planungsphase-0-planungsrecht.json',
       // steht im Inhalt (Abstract) ganz oben
       vorspann: 'In diesem Schritt markiert der Planer einen Projektbereich und macht grundsätzliche planungsrechtliche Abfragen zum FNP, Regionalplan, LEP, bestehenden B-Plan-Verfahren und landschafts- und naturschutzrechtlichen Fragestellungen. Die Infobox zeigt in diesem Beispiel eine kurze Antwort auf die beschriebenen Fragestellungen.' },
-    fachkonzepte: { title: 'Planungsphase 0: Fachkonzepte', file: 'published/planungsphase-0-fachkonzepte.json' },
+    fachkonzepte: { title: 'Planungsphase 0: Fachkonzepte', file: 'published/planungsphase-0-fachkonzepte.json',
+      vorspann: 'In diesem Schritt werden räumlich unterschiedlich aufgelöste Konsequenzen aus Fachkonzepten oder Gutachten im Prozess verankert.',
+      ohneFlaechenangaben: true }, // Infobox ohne Nummer, Gemarkung, Flur, Flurstücke und Größe
     erschliessung: { title: 'Planungsphase 0: Erschließung', file: 'published/planungsphase-0-erschliessung.json',
       description: 'Erschließung bezeichnet im deutschen Bau- und Planungsrecht die Gesamtheit aller Maßnahmen, die ein unbebautes Grundstück überhaupt erst bebaubar und nutzbar machen.',
-      // fester Text: oben in der Infobox und oben im Inhalt (Abstract)
-      infoText: ERSCHLIESSUNG_TEXT, vorspann: ERSCHLIESSUNG_TEXT,
+      // fester Text: oben im Inhalt (Abstract), nicht in der Infobox
+      vorspann: ERSCHLIESSUNG_TEXT,
       schraegbild: true }, // Schrägluftbilder aus vier Richtungen in der Infobox, js/schraegbild.js
   };
 
@@ -237,7 +239,9 @@ const Fachdaten = (() => {
 
   // Kompakte HTML-Zeilen zu den WMS-Kartenwerken: Auswertung (falls möglich) + Links
   function capabilitiesHtml(ids) {
-    return selected(ids).filter(c => c.kind === 'wms' && !c.kacheln).map(c => {
+    return selected(ids).filter(c => c.kind === 'wms').map(c => {
+      // gekachelte WMS: keine Auswertung, dafür die Legende als Bild
+      if (c.kacheln) return `<b>${esc(c.label)}</b><br/><img src="${esc(c.legend)}" alt="Legende ${esc(c.label)}" style="max-width:100%"/>`;
       const an = analysis[c.id];
       const val = an?.length ? an.map(x => `${esc(x.name)} (${Math.max(1, Math.round(x.share * 100))} %)`).join(', ') : c.noAnalysis ? 'keine Auswertung möglich' : 'keine Festlegung erkannt';
       const links = [c.legend && `<a href="${c.legend}">Legende</a>`, `<a href="${c.capabilities.replace(/&/g, '&amp;')}">Capabilities</a>`].filter(Boolean).join(' · ');
@@ -245,11 +249,11 @@ const Fachdaten = (() => {
     }).join('<br/>');
   }
 
-  function infoboxMapping(ids, { extraKey = null, title = null, intro = null } = {}) {
+  function infoboxMapping(ids, { extraKey = null, title = null, intro = null, ohneFlaechenangaben = false } = {}) {
     const fns = selected(ids).filter(c => c.sourceLayer && loaded[c.id]?.infobox)
       .map(c => `${JSON.stringify(c.sourceLayer)}: ${loaded[c.id].infobox}`);
     const capsHtml = capabilitiesHtml(ids);
-    const base = title ? "(p.info_title + '\\n' + (p.info_text || ''))" : "(p.info_text || '')";
+    const base = title ? "(p.info_title + '\\n' + (p.info_text || ''))" : ohneFlaechenangaben ? "''" : "(p.info_text || '')";
     const raw = extraKey ? `(${base} + '\\n' + (p.${extraKey} || ''))` : base;
     // fotos: Schrägluftbilder des Features (je Blickrichtung eines); Vorschau ist das erste, Klick öffnet die Bildserie
     const adhoc = `var f = ['nord', 'ost', 'sued', 'west'].map(function (r) { return p['schraegbild_' + r]; }).filter(Boolean); var e = function (x) { return String(x).split('&').join('&amp;').split('<').join('&lt;'); }; var t = ${raw}.split('\\n').filter(function (l) { return l; }).map(function (l) { var i = l.indexOf(': '); return i > 0 && i < 48 ? '<b>' + e(l.slice(0, i + 1)) + '</b>' + e(l.slice(i + 1)) : e(l); }).join('<br/>'); return { title: ${title ? JSON.stringify(title) : 'p.info_title'}, foto: f[0], fotos: f.length ? f : undefined, additionalInfo: '<html>' + ${JSON.stringify(intro ? esc(intro) + '<br/><br/>' : '')} + t + ${JSON.stringify(capsHtml ? '<br/>' + capsHtml : '')} + '</html>' };`;
