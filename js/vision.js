@@ -4,7 +4,7 @@
 // Benötigt: Fachdaten.merc/unmerc, Entwurf (Geometrie-Helfer) und polygonClipping.
 const Vision = (() => {
   const FLAECHEN_FAKTOR = 2;
-  const TEXT = 'Zukunftsvision der Fläche: Bei großen Flächen mit heterogenen Eigentümerstrukturen ist der Ausgleich der Interessen oft langwierig. Deshalb wird die Fläche in kleine Baufelder geteilt und über Jahre in Bauabschnitten entwickelt. Ergeben sich Gelegenheitsfenster, etwa durch Eigentümerwechsel, wird die Vision fortgesetzt. Diese Ebene dient als Flächengedächnis.';
+  const TEXT = 'Zukunftsvision der Fläche: Bei großen Flächen mit heterogenen Eigentümerstrukturen ist der Ausgleich der Interessen oft langwierig. Deshalb wird die Fläche über Jahre in Bauabschnitten entwickelt. Ergeben sich Gelegenheitsfenster, etwa durch Eigentümerwechsel, wird die Vision fortgesetzt. Diese Ebene dient als Flächengedächnis.';
   // ---- Geltungsbereich: Puffer um den Projektbereich, bis die Fläche FLAECHEN_FAKTOR-mal so groß ist
   // Douglas-Peucker: weniger Stützpunkte für den Puffer (das Original wird immer mit vereinigt)
   function simplify(pts, tol) {
@@ -98,7 +98,7 @@ const Vision = (() => {
   }
 
   // Infobox für Objekte des Entwurfs und der Simulationsbilder (eine Zeile im Style)
-  const INFOBOX = "function createInfoBoxInfo(p){ var n = { wind_soll: 'SOLL-Windfeld (erfunden)', temp_soll: 'SOLL-Temperatur (erfunden)' }; return { header: 'Planungsphase 2: Zukunftsvision', headerColor: '#4f6d8f', title: n[p.kind] || p.titel, subtitle: 'Zukunftsvision', additionalInfo: p.text || '' }; }";
+  const INFOBOX = "function createInfoBoxInfo(p){ var n = { wind_soll: 'SOLL-Windfeld (erfunden)', temp_soll: 'SOLL-Temperatur (erfunden)' }; return { header: 'Planungsphase 2: Zukunftsvision', headerColor: '#4f6d8f', title: n[p.kind] || p.titel, subtitle: 'Projektbereich Zukunftsvision', additionalInfo: p.text || '' }; }";
 
   const layers = source => {
     const is = kind => ['==', ['get', 'kind'], kind];

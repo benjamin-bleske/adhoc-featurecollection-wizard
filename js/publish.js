@@ -231,12 +231,12 @@ const Publish = (() => {
     const gruppen = { entwurf: alle.filter(l => l !== heute), ...Object.fromEntries(arten.map(k => [k, Simulation.layers('simulation', k)])) };
     const option = (id, titel, an) => ({ id, title: titel, ...Object.fromEntries(Object.keys(gruppen).map(g => [`vis_${g}`, an.includes(g) ? 'visible' : 'none'])) });
     const options = [
-      option('geltungsbereich', 'Geltungsbereich', []),
-      option('geltungsbereich_entwurf', 'Geltungsbereich und Entwurf', ['entwurf']),
+      option('geltungsbereich', 'Projektbereich Zukunftsvision', []),
+      option('geltungsbereich_entwurf', 'Projektbereich Zukunftsvision und Entwurf', ['entwurf']),
       option('soll_windfeld', 'PALM-4U SOLL-Windfeld', ['entwurf', 'wind_soll']),
       option('soll_temperatur', 'PALM-4U SOLL-Temperatur', ['entwurf', 'temp_soll']),
     ];
-    const geltung = Fachdaten.infoboxMapping([], { title: 'Geltungsbereich Zukunftsvision', intro: Vision.TEXT });
+    const geltung = Fachdaten.infoboxMapping([], { title: 'Projektbereich Zukunftsvision', intro: Vision.TEXT });
     const infobox = `function createInfoBoxInfo(p){ var E = (${Vision.INFOBOX}); var G = (${geltung}); return p.kind ? E(p) : G(p); }`;
     const [fill, line] = outlineLayers('#e00000'); // erweiterter Geltungsbereich: rot gestrichelt
     return {
@@ -246,7 +246,7 @@ const Publish = (() => {
         adhoc: { projektbereich: pbId, entwurf: st },
         carmaConf: { ...zoomTool(bounds),
           dynamicStyling: [{ type: 'list', label: 'Ebene', default: 'geltungsbereich', showIcon: false, options, targets: Object.fromEntries(Object.entries(gruppen).map(([g, ls]) => [`vis_${g}`, ls.map(l => `layers.${l.id}.layout.visibility`)])) }],
-          layerInfo: { title, description: `Flächengedächnis über die Zukunftsvision zum Projektbereich ${pbId}: Geltungsbereich mit doppelter Fläche (rot gestrichelt), heutiger Projektbereich in schwarzer Linie. Durch den LLM-Chatbot wurde herausgefunden, dass es Flächen in Remscheid und Solingen gibt, die man Eigentümern im Ringtausch anbieten könnte. Ebene „Geltungsbereich und Entwurf“: Schema mit grüner Fläche und ${st.haeuser} Häusern in der hinzugekommenen Fläche (js/vision.js). Die Ebenen zu Windfeld und Temperatur (SOLL) sind erfundene Beispielbilder, keine Ergebnisse aus PALM-4U oder einer anderen Simulation.`,
+          layerInfo: { title, description: `Projektbereich Zukunftsvision: Flächengedächnis zum Projektbereich ${pbId} mit doppelter Fläche (rot gestrichelt), heutiger Projektbereich in schwarzer Linie. Die Fläche wird über Jahre in Bauabschnitten entwickelt; ergeben sich Gelegenheitsfenster, etwa durch Eigentümerwechsel, wird die Vision fortgesetzt. Durch den LLM-Chatbot wurde herausgefunden, dass es Flächen in Remscheid und Solingen gibt, die man Eigentümern im Ringtausch anbieten könnte. Ebene „Projektbereich Zukunftsvision und Entwurf“: Schema mit grüner Fläche und ${st.haeuser} Häusern in der hinzugekommenen Fläche (js/vision.js). Die Ebenen zu Windfeld und Temperatur (SOLL) sind erfundene Beispielbilder, keine Ergebnisse aus PALM-4U oder einer anderen Simulation.`,
             links: siblings('vision'), keywords: ['adhoc', pbId, `carmaconf://infoBoxMapping:${infobox}`] } },
       },
       sources: { adhoc: { type: 'geojson', data: { ...area, projektbereich_id: pbId } }, entwurf: { type: 'geojson', data: design }, simulation: { type: 'geojson', data: Simulation.build(area, design, ['soll']) } },
