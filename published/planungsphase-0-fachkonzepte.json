@@ -5,7 +5,7 @@
   "glyphs": "https://tiles.cismet.de/fonts/{fontstack}/{range}.pbf",
   "metadata": {
     "adhoc": {
-      "projektbereich": "pb-86ab590c",
+      "projektbereich": "pb-5aca8fa3",
       "styles": {
         "planungsrecht": "published/planungsphase-0-planungsrecht.json",
         "fachkonzepte": "published/planungsphase-0-fachkonzepte.json",
@@ -83,14 +83,14 @@
               7.221719,
               51.226802,
               7.230399,
-              51.233154
+              51.233158
             ]
           }
         }
       ],
       "layerInfo": {
         "title": "Planungsphase 0: Fachkonzepte",
-        "description": "In diesem Schritt werden räumlich unterschiedlich aufgelöste Konsequenzen aus Fachkonzepten oder Gutachten im Prozess verankert.\n<br/><br/>\nProjektbereich pb-86ab590c, gemeinsam veröffentlicht mit allen Planungsphase-Styles.\nGesamtbewertung der Bodenfunktionen: Gesamtbewertung der Bodenfunktionen in Wuppertal. (Quelle: Stadt Wuppertal, tiles.cismet.de/bodenfunktion)\nEignung dezentrale Wärmeversorgung: Eignungsgebiete für dezentrale Wärmeversorgung (kommunale Wärmeplanung Wuppertal). (Quelle: Stadt Wuppertal, tiles.cismet.de/kwp_dezentral)\nStadtbaumkonzept: Geplante Baumstandorte und Baumarten des Stadtbaumkonzepts (Pflanzsaison 26/27). (Quelle: Stadt Wuppertal, tiles.cismet.de/stadtbaumkonzept)",
+        "description": "In diesem Schritt werden räumlich unterschiedlich aufgelöste Konsequenzen aus Fachkonzepten oder Gutachten im Prozess verankert.\n<br/><br/>\nProjektbereich pb-5aca8fa3, gemeinsam veröffentlicht mit allen Planungsphase-Styles.\nGesamtbewertung der Bodenfunktionen: Gesamtbewertung der Bodenfunktionen in Wuppertal. (Quelle: Stadt Wuppertal, tiles.cismet.de/bodenfunktion)\nEignung dezentrale Wärmeversorgung: Eignungsgebiete für dezentrale Wärmeversorgung (kommunale Wärmeplanung Wuppertal). (Quelle: Stadt Wuppertal, tiles.cismet.de/kwp_dezentral)\nStadtbaumkonzept: Geplante Baumstandorte und Baumarten des Stadtbaumkonzepts (Pflanzsaison 26/27). (Quelle: Stadt Wuppertal, tiles.cismet.de/stadtbaumkonzept)",
         "links": [
           {
             "url": "https://tiles.cismet.de/bodenfunktion/style.json",
@@ -127,7 +127,7 @@
         ],
         "keywords": [
           "adhoc",
-          "pb-86ab590c",
+          "pb-5aca8fa3",
           "carmaconf://infoBoxMapping:function createInfoBoxInfo(p){ var M = { \"bodenfunktion\": function createInfoBoxInfo(p) {let color=''; let kategorie=''; if (p.ges=='0'){color='#E1E1E1', kategorie='Siedlungsfläche'} if (p.ges=='-9'){color='#0070FF', kategorie='Gewässer'} if (p.ges=='1'){color='#F9E3A0', kategorie='sehr gering'} if (p.ges=='2'){color='#F9E3A0', kategorie='gering'} if (p.ges=='3'){color='#F9E3A0', kategorie='mittel'} if (p.ges=='4'){color='#A0DD87', kategorie='hoch'} if (p.ges=='5'){color='#438443', kategorie='sehr hoch'} if (!p.ges){color='#FFFFFF', title='keine Daten'}; const info = { subtitle:  '<html><div style=\"width:100%; height:100%; margin-top:0px; display:flex; align-items:center; justify-content:left; font-size:18px; font-weight:normal; \">'+kategorie+'</div></html>', title: 'Schutzwürdigkeit:', header:'Gesamtbewertung der Bodenfunktion', headerColor:color, }; return info; }, \"kwp_dezentral\": function createInfoBoxInfo(p) { return { headerColor: \"#E7D08C\", header: \"Eignung dezentrale Wärmeversorgung\", title: \"Dezentrale Wärmeversorgung\", subtitle: \"Geeignet für individuelle Wärmeversorgungslösungen. Voraussichtlich keine Versorgung über Wärmenetze.\", genericLinks: [ { url: \"https://www.wuppertal.de/microsite/klima-nachhaltigkeit/Eignungsgebiet-dezentrale-Waermeversorgung.pdf\", tooltip: \"Steckbrief Eignungsgebiet dezentrale Wärmeversorgung (PDF)\", iconname: \"file-pdf-o\", }, { url: \"https://www.wuppertal.de/kwp\", tooltip: \"Kommunale Wärmeplanung Wuppertal\", iconname: \"external-link-square\", }, { url: \"mailto:waermeplanung@stadt.wuppertal.de?subject=Kommunale%20W%C3%A4rmeplanung\", tooltip: \"Mail an die Wärmeplanung\", iconname: \"envelope-square\", }, ], }; }, \"stadtbaumkonzept\": function createInfoBoxInfo(p) { const item = p.targetProperties || p; const baumartName = item.art || p.baumart || 'Unbekannte Baumart'; return { headerColor: '#2b5d27', header: 'Stadtbaumkonzept', title: baumartName, additionalInfo: `Botanischer Name: ${p.baumart || 'Nicht angegeben'}`, subtitle: `Pflanzsaison: ${p.pflanzsais || 'Nicht angegeben'}`, }; } }; var sl = p.carmaInfo && p.carmaInfo.sourceLayer; if (sl && M[sl]) { return M[sl](p); } var f = ['nord', 'ost', 'sued', 'west'].map(function (r) { return p['schraegbild_' + r]; }).filter(Boolean); var e = function (x) { return String(x).split('&').join('&amp;').split('<').join('&lt;'); }; var t = ('' + '\\n' + (p.info_fachkonzepte || '')).split('\\n').filter(function (l) { return l; }).map(function (l) { var i = l.indexOf(': '); return i > 0 && i < 48 ? '<b>' + e(l.slice(0, i + 1)) + '</b>' + e(l.slice(i + 1)) : e(l); }).join('<br/>'); return { title: p.info_title, foto: f[0], fotos: f.length ? f : undefined, additionalInfo: '<html>' + \"\" + t + \"\" + '</html>' }; }"
         ]
       }
@@ -142,10 +142,10 @@
       "minzoom": 9,
       "maxzoom": 14,
       "bounds": [
-        7.210843,
-        51.220449,
-        7.241275,
-        51.239505
+        7.210834,
+        51.220445,
+        7.241284,
+        51.239513
       ],
       "attribution": "Stadt Wuppertal, tiles.cismet.de/bodenfunktion"
     },
@@ -157,10 +157,10 @@
       "minzoom": 9,
       "maxzoom": 14,
       "bounds": [
-        7.210843,
-        51.220449,
-        7.241275,
-        51.239505
+        7.210834,
+        51.220445,
+        7.241284,
+        51.239513
       ],
       "attribution": "Stadt Wuppertal, tiles.cismet.de/kwp_dezentral"
     },
@@ -172,10 +172,10 @@
       "minzoom": 9,
       "maxzoom": 14,
       "bounds": [
-        7.210843,
-        51.220449,
-        7.241275,
-        51.239505
+        7.210834,
+        51.220445,
+        7.241284,
+        51.239513
       ],
       "attribution": "Stadt Wuppertal, tiles.cismet.de/stadtbaumkonzept"
     },
@@ -183,7 +183,7 @@
       "type": "geojson",
       "data": {
         "type": "FeatureCollection",
-        "projektbereich_id": "pb-86ab590c",
+        "projektbereich_id": "pb-5aca8fa3",
         "features": [
           {
             "type": "Feature",
@@ -198,30 +198,30 @@
                     ],
                     [
                       7.222201824188232,
-                      51.228532341678886
+                      51.22853570096123
                     ],
                     [
-                      7.222797274589539,
-                      51.22833750288433
+                      7.222791910171509,
+                      51.22834086218086
                     ],
                     [
-                      7.222217917442322,
+                      7.222212553024292,
                       51.2278033716137
                     ],
                     [
-                      7.222346663475037,
-                      51.22768579471531
+                      7.222341299057007,
+                      51.227689154059476
                     ],
                     [
-                      7.2230225801467896,
-                      51.22804188382764
+                      7.22301721572876,
+                      51.22804524314577
                     ],
                     [
-                      7.223784327507019,
-                      51.227047514882685
+                      7.223789691925049,
+                      51.22705087427343
                     ],
                     [
-                      7.224449515342712,
+                      7.224454879760742,
                       51.22728603101396
                     ],
                     [
@@ -229,7 +229,7 @@
                       51.22698368641255
                     ],
                     [
-                      7.22800076007843,
+                      7.22800612449646,
                       51.22807211768199
                     ],
                     [
@@ -237,28 +237,16 @@
                       51.227763059568105
                     ],
                     [
-                      7.2286659479141235,
-                      51.22739017147234
+                      7.228660583496094,
+                      51.227386812106374
                     ],
                     [
-                      7.228848338127136,
-                      51.22719532784211
+                      7.2288429737091064,
+                      51.22719868722203
                     ],
                     [
-                      7.2287517786026,
+                      7.22874641418457,
                       51.2268022786983
-                    ],
-                    [
-                      7.22900390625,
-                      51.226859388611416
-                    ],
-                    [
-                      7.229433059692383,
-                      51.22695681124074
-                    ],
-                    [
-                      7.229433059692383,
-                      51.22695758625061
                     ],
                     [
                       7.230398654937744,
@@ -273,23 +261,23 @@
                       51.22775634089041
                     ],
                     [
-                      7.229921221733093,
+                      7.2299158573150635,
                       51.22795118214546
                     ],
                     [
-                      7.229985594749451,
-                      51.22814938188614
+                      7.2299909591674805,
+                      51.22814602257563
                     ],
                     [
-                      7.2300392389297485,
-                      51.22837781442675
+                      7.230044603347778,
+                      51.228374455132894
                     ],
                     [
                       7.2301411628723145,
-                      51.22865999423496
+                      51.22866335350798
                     ],
                     [
-                      7.230200171470642,
+                      7.230205535888672,
                       51.229086619945235
                     ],
                     [
@@ -298,7 +286,7 @@
                     ],
                     [
                       7.230377197265625,
-                      51.22968792033302
+                      51.2296845611348
                     ],
                     [
                       7.230398654937744,
@@ -310,43 +298,39 @@
                     ],
                     [
                       7.229658365249634,
-                      51.231239843684364
+                      51.231236484599464
                     ],
                     [
-                      7.229363322257996,
-                      51.23200570864748
+                      7.229368686676025,
+                      51.232002349618455
                     ],
                     [
                       7.229379415512085,
-                      51.23224755809284
+                      51.23225091710398
                     ],
                     [
                       7.2293150424957275,
                       51.2323584053305
                     ],
                     [
-                      7.229288220405579,
-                      51.23261704784653
+                      7.229293584823608,
+                      51.23261368886213
                     ],
                     [
                       7.229143381118774,
-                      51.23290591958735
+                      51.23290256062401
                     ],
                     [
-                      7.229030728340149,
-                      51.23315448219179
+                      7.229036092758179,
+                      51.23315784113669
                     ],
                     [
-                      7.22900390625,
-                      51.23314776430121
+                      7.226847410202026,
+                      51.232566663054826
                     ],
                     [
-                      7.226852774620056,
-                      51.23256330406676
-                    ],
-                    [
-                      7.226412892341614,
-                      51.23231473826877
+                      7.226407527923584,
+                      51.232311379262285
                     ],
                     [
                       7.226117849349976,
@@ -354,15 +338,15 @@
                     ],
                     [
                       7.226439714431763,
-                      51.23193852802041
+                      51.231935168986496
                     ],
                     [
                       7.226407527923584,
                       51.231041657253826
                     ],
                     [
-                      7.225382924079895,
-                      51.23111219828456
+                      7.225377559661865,
+                      51.23110883919031
                     ],
                     [
                       7.225066423416138,
@@ -370,22 +354,22 @@
                     ],
                     [
                       7.224454879760742,
-                      51.23109876190611
+                      51.231095402810865
                     ],
                     [
-                      7.2245460748672485,
+                      7.224540710449219,
                       51.23134397519567
                     ],
                     [
-                      7.224277853965759,
+                      7.2242724895477295,
                       51.23151864687895
                     ],
                     [
-                      7.223988175392151,
+                      7.223982810974121,
                       51.23154551938677
                     ],
                     [
-                      7.221971154212952,
+                      7.2219765186309814,
                       51.230564662684316
                     ],
                     [
@@ -393,12 +377,12 @@
                       51.230148128171095
                     ],
                     [
-                      7.222389578819275,
-                      51.2294796495797
+                      7.222384214401245,
+                      51.22947629036628
                     ],
                     [
                       7.222394943237305,
-                      51.2293855915112
+                      51.2293822322909
                     ],
                     [
                       7.221719026565552,

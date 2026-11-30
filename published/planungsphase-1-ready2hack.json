@@ -4,7 +4,7 @@
   "glyphs": "https://tiles.cismet.de/fonts/{fontstack}/{range}.pbf",
   "metadata": {
     "adhoc": {
-      "projektbereich": "pb-86ab590c",
+      "projektbereich": "pb-5aca8fa3",
       "folgt": "published/planungsphase-1-ready2use.json"
     },
     "carmaConf": {
@@ -17,7 +17,7 @@
               7.221719,
               51.226802,
               7.230399,
-              51.233154
+              51.233158
             ]
           }
         }
@@ -77,7 +77,7 @@
       },
       "layerInfo": {
         "title": "Planungsphase 1: Ready2hack",
-        "description": "TwinFlows 101 bis 106 (je Ressort einer) nach festen Abstandsregeln relativ zum Geltungsbereich „Planungsphase 1: Ready2Use“, Projektbereich pb-86ab590c. Datenblatt über das Info-Symbol in der Infobox.",
+        "description": "TwinFlows 101 bis 106 (je Ressort einer) nach festen Abstandsregeln relativ zum Geltungsbereich „Planungsphase 1: Ready2Use“, Projektbereich pb-5aca8fa3. Datenblatt über das Info-Symbol in der Infobox.",
         "links": [
           {
             "url": "https://raw.githubusercontent.com/benjamin-bleske/adhoc-featurecollection-wizard/main/published/planungsphase-0-planungsrecht.json",
@@ -102,7 +102,7 @@
         ],
         "keywords": [
           "adhoc",
-          "pb-86ab590c",
+          "pb-5aca8fa3",
           "carmaconf://infoBoxMapping:function createInfoBoxInfo(p){ var e = function (x) { return String(x).split('&').join('&amp;').split('<').join('&lt;'); }; return { header: 'Planungsphase 1: Ready2hack', headerColor: p.farbe, title: p.ressort_name, additionalInfo: '<html>' + e(p.stellungnahme) + '</html>', genericLinks: [{ url: p.datenblatt, tooltip: 'Datenblatt', iconname: 'info' }] }; }"
         ]
       }
@@ -113,7 +113,7 @@
       "type": "geojson",
       "data": {
         "type": "FeatureCollection",
-        "projektbereich_id": "pb-86ab590c",
+        "projektbereich_id": "pb-5aca8fa3",
         "features": [
           {
             "type": "Feature",
@@ -134,7 +134,7 @@
               "type": "Point",
               "coordinates": [
                 7.226059,
-                51.2299781
+                51.2299801
               ]
             }
           },
@@ -157,7 +157,7 @@
               "type": "Point",
               "coordinates": [
                 7.224323,
-                51.2299781
+                51.2299801
               ]
             }
           },
@@ -180,7 +180,7 @@
               "type": "Point",
               "coordinates": [
                 7.227795,
-                51.2299781
+                51.2299801
               ]
             }
           },
@@ -205,7 +205,7 @@
               "type": "Point",
               "coordinates": [
                 7.226059,
-                51.2309309
+                51.2309335
               ]
             }
           },
@@ -228,7 +228,7 @@
               "type": "Point",
               "coordinates": [
                 7.226059,
-                51.2287077
+                51.2287089
               ]
             }
           },
@@ -251,7 +251,7 @@
               "type": "Point",
               "coordinates": [
                 7.229531,
-                51.2299781
+                51.2299801
               ]
             }
           }

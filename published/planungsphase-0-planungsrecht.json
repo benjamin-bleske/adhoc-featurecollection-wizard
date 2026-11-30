@@ -5,7 +5,7 @@
   "glyphs": "https://tiles.cismet.de/fonts/{fontstack}/{range}.pbf",
   "metadata": {
     "adhoc": {
-      "projektbereich": "pb-86ab590c",
+      "projektbereich": "pb-5aca8fa3",
       "styles": {
         "planungsrecht": "published/planungsphase-0-planungsrecht.json",
         "fachkonzepte": "published/planungsphase-0-fachkonzepte.json",
@@ -124,14 +124,14 @@
               7.221719,
               51.226802,
               7.230399,
-              51.233154
+              51.233158
             ]
           }
         }
       ],
       "layerInfo": {
         "title": "Planungsphase 0: Planungsrecht",
-        "description": "In diesem Schritt markiert der Planer einen Projektbereich und macht grundsätzliche planungsrechtliche Abfragen zum FNP, Regionalplan, LEP, bestehenden B-Plan-Verfahren und landschafts- und naturschutzrechtlichen Fragestellungen. Die Infobox zeigt in diesem Beispiel eine kurze Antwort auf die beschriebenen Fragestellungen.\n<br/><br/>\nProjektbereich pb-86ab590c, gemeinsam veröffentlicht mit allen Planungsphase-Styles.\nFNP Hauptnutzungen: Flächennutzungsplan der Stadt Wuppertal, Hauptnutzungen (Vektordaten). (Quelle: Stadt Wuppertal, tiles.cismet.de/hauptnutzungen)\nWMS Regionalplan NRW: Stellt Rasterdaten der Regionalpläne der sechs Planungsgebiete in NRW sowie des Regionalen Flächennutzungsplans im Kern-Ruhrgebiet dar. (Quelle: Land NRW, wms.nrw.de/wms/wms_nw_regionalplan)\nWMS Landesentwicklungsplan NRW: Rasterdaten der zeichnerischen Festlegungen des geltenden Landesentwicklungsplans NRW. (Quelle: Land NRW, wms.nrw.de/wms/wms_nw_landesentwicklungsplan)\nB-Plan-Verfahren (rechtsverbindlich): Räumliche Geltungsbereiche rechtsverbindlicher Bebauungsplanverfahren in Wuppertal. (Quelle: Stadt Wuppertal, tiles.cismet.de/bplanverfahren)\nLandschafts- und Naturschutz: Landschafts- und Naturschutzgebiete der Stadt Wuppertal. (Quelle: Stadt Wuppertal, tiles.cismet.de/landschaftsundnaturschutz)",
+        "description": "In diesem Schritt markiert der Planer einen Projektbereich und macht grundsätzliche planungsrechtliche Abfragen zum FNP, Regionalplan, LEP, bestehenden B-Plan-Verfahren und landschafts- und naturschutzrechtlichen Fragestellungen. Die Infobox zeigt in diesem Beispiel eine kurze Antwort auf die beschriebenen Fragestellungen.\n<br/><br/>\nProjektbereich pb-5aca8fa3, gemeinsam veröffentlicht mit allen Planungsphase-Styles.\nFNP Hauptnutzungen: Flächennutzungsplan der Stadt Wuppertal, Hauptnutzungen (Vektordaten). (Quelle: Stadt Wuppertal, tiles.cismet.de/hauptnutzungen)\nWMS Regionalplan NRW: Stellt Rasterdaten der Regionalpläne der sechs Planungsgebiete in NRW sowie des Regionalen Flächennutzungsplans im Kern-Ruhrgebiet dar. (Quelle: Land NRW, wms.nrw.de/wms/wms_nw_regionalplan)\nWMS Landesentwicklungsplan NRW: Rasterdaten der zeichnerischen Festlegungen des geltenden Landesentwicklungsplans NRW. (Quelle: Land NRW, wms.nrw.de/wms/wms_nw_landesentwicklungsplan)\nB-Plan-Verfahren (rechtsverbindlich): Räumliche Geltungsbereiche rechtsverbindlicher Bebauungsplanverfahren in Wuppertal. (Quelle: Stadt Wuppertal, tiles.cismet.de/bplanverfahren)\nLandschafts- und Naturschutz: Landschafts- und Naturschutzgebiete der Stadt Wuppertal. (Quelle: Stadt Wuppertal, tiles.cismet.de/landschaftsundnaturschutz)",
         "links": [
           {
             "url": "https://tiles.cismet.de/hauptnutzungen/style.json",
@@ -176,7 +176,7 @@
         ],
         "keywords": [
           "adhoc",
-          "pb-86ab590c",
+          "pb-5aca8fa3",
           "carmaconf://infoBoxMapping:function createInfoBoxInfo(p){ var M = { \"hauptnutzungen\": function createInfoBoxInfo(p){ return { header: 'FNP Hauptnutzungen', headerColor: p.farbe || '#7C7CA6', title: p.nutzung, subtitle: p.text_recht || '', additionalInfo: p.name || '' }; }, \"bplanverfahren\": function createInfoBoxInfo(p) { const f = p.targetProperties || p; let qualitaet; if (f.qualitaet.startsWith('ge')) { qualitaet = f.qualitaet + ' (flurstücksscharf)'; } if (f.qualitaet.startsWith('un')) { qualitaet = f.qualitaet + ' (auf +/- 1 m genau)'; } color = \"#20EE20\"; const info = { headerColor: color, genericLinks: [ { url: \"https://digital-twin-wuppertal-live.github.io/bplan-auskunft//#/docs/\" + f.verfahren + \"/1/1\", tooltip: \"Dokumente\", iconname: \"file-pdf-o\" }, { url: 'https://www.wuppertal.de/vv/produkte/102/Bebauungsplaene_B-Plan_Auskunft_und_Verkauf.php', tooltip: 'planungsrechtliche Auskunft' } ], header: 'B-Plan-Verfahren (rechtsverbindlich)', title: f.verfahren + ' ' + f.name, additionalInfo: 'Genauigkeit: ' + qualitaet, subtitle: 'Rechtskräftig seit: ' + f.datum, }; return info; }, \"landschaftsundnaturschutz\": function createInfoBoxInfo(p) { const isSchutzgebiet = p.carmaInfo?.sourceLayer === 'landschaftsundnaturschutz'; if (!isSchutzgebiet) return null; const headerColors = { 'LS': '#92D050', 'NS': '#FF6B6B' }; const headers = { 'LS': 'Landschaftsschutzgebiet', 'NS': 'Naturschutzgebiet' }; const headerColor = headerColors[p.sg_typ] || '#CCCCCC'; const header = headers[p.sg_typ] || 'Schutzgebiet'; if (p.sg_typ === 'NS') { return { headerColor: headerColor, header: header, title: p.nrw_name, additionalInfo: '<html>Objektkennung: ' + p.nrw_nummer + '<br/>' + 'Fläche: ' + (p.flaeche / 1000000).toFixed(2) + ' km²</html>' }; } if (p.sg_typ === 'LS') { return { headerColor: headerColor, header: header, title: '<html><span style=\"font-weight: normal; font-size: 12px; font-weight:500;\">Fläche: ' + (p.flaeche / 1000000).toFixed(2) + ' km²</span></html>' }; } return null; } }; var sl = p.carmaInfo && p.carmaInfo.sourceLayer; if (sl && M[sl]) { return M[sl](p); } var f = ['nord', 'ost', 'sued', 'west'].map(function (r) { return p['schraegbild_' + r]; }).filter(Boolean); var e = function (x) { return String(x).split('&').join('&amp;').split('<').join('&lt;'); }; var t = ((p.info_text || '') + '\\n' + (p.info_planungsrecht || '')).split('\\n').filter(function (l) { return l; }).map(function (l) { var i = l.indexOf(': '); return i > 0 && i < 48 ? '<b>' + e(l.slice(0, i + 1)) + '</b>' + e(l.slice(i + 1)) : e(l); }).join('<br/>'); return { title: p.info_title, foto: f[0], fotos: f.length ? f : undefined, additionalInfo: '<html>' + \"\" + t + \"<br/><b>WMS Regionalplan NRW:</b> keine Auswertung möglich <small>(<a href=\\\"https://www.wms.nrw.de/legends/wms/wms_nw_regionalplan/Legende.png\\\">Legende</a> · <a href=\\\"https://www.wms.nrw.de/wms/wms_nw_regionalplan?REQUEST=GetCapabilities&amp;SERVICE=WMS\\\">Capabilities</a>)</small><br/><b>WMS Landesentwicklungsplan NRW:</b> Siedlungsraum (81 %), Freiraum (19 %) <small>(<a href=\\\"https://www.wms.nrw.de/legends/wms/wms_nw_landesentwicklungsplan/landesentwicklungsplan.png\\\">Legende</a> · <a href=\\\"https://www.wms.nrw.de/wms/wms_nw_landesentwicklungsplan?REQUEST=GetCapabilities&amp;SERVICE=WMS\\\">Capabilities</a>)</small>\" + '</html>' }; }"
         ]
       }
@@ -191,10 +191,10 @@
       "minzoom": 9,
       "maxzoom": 14,
       "bounds": [
-        7.210843,
-        51.220449,
-        7.241275,
-        51.239505
+        7.210834,
+        51.220445,
+        7.241284,
+        51.239513
       ],
       "attribution": "Stadt Wuppertal, tiles.cismet.de/hauptnutzungen"
     },
@@ -202,45 +202,45 @@
       "type": "image",
       "coordinates": [
         [
-          7.210843,
-          51.239505
+          7.210834,
+          51.239513
         ],
         [
-          7.241275,
-          51.239505
+          7.241284,
+          51.239513
         ],
         [
-          7.241275,
-          51.220449
+          7.241284,
+          51.220445
         ],
         [
-          7.210843,
-          51.220449
+          7.210834,
+          51.220445
         ]
       ],
-      "url": "https://www.wms.nrw.de/wms/wms_nw_regionalplan?service=WMS&version=1.1.1&request=GetMap&layers=regionalplan&styles=&format=image/png&transparent=true&srs=EPSG:3857&width=847&height=847&bbox=802707.37,6660381.63,806095.05,6663769.23"
+      "url": "https://www.wms.nrw.de/wms/wms_nw_regionalplan?service=WMS&version=1.1.1&request=GetMap&layers=regionalplan&styles=&format=image/png&transparent=true&srs=EPSG:3857&width=847&height=847&bbox=802706.37,6660380.92,806096.05,6663770.65"
     },
     "fd-lep": {
       "type": "image",
       "coordinates": [
         [
-          7.210843,
-          51.239505
+          7.210834,
+          51.239513
         ],
         [
-          7.241275,
-          51.239505
+          7.241284,
+          51.239513
         ],
         [
-          7.241275,
-          51.220449
+          7.241284,
+          51.220445
         ],
         [
-          7.210843,
-          51.220449
+          7.210834,
+          51.220445
         ]
       ],
-      "url": "https://www.wms.nrw.de/wms/wms_nw_landesentwicklungsplan?service=WMS&version=1.1.1&request=GetMap&layers=landesentwicklungsplan&styles=&format=image/png&transparent=true&srs=EPSG:3857&width=847&height=847&bbox=802707.37,6660381.63,806095.05,6663769.23"
+      "url": "https://www.wms.nrw.de/wms/wms_nw_landesentwicklungsplan?service=WMS&version=1.1.1&request=GetMap&layers=landesentwicklungsplan&styles=&format=image/png&transparent=true&srs=EPSG:3857&width=847&height=847&bbox=802706.37,6660380.92,806096.05,6663770.65"
     },
     "fd-bplan-bplanverfahren-source": {
       "type": "vector",
@@ -250,10 +250,10 @@
       "minzoom": 9,
       "maxzoom": 17,
       "bounds": [
-        7.210843,
-        51.220449,
-        7.241275,
-        51.239505
+        7.210834,
+        51.220445,
+        7.241284,
+        51.239513
       ],
       "attribution": "Stadt Wuppertal, tiles.cismet.de/bplanverfahren"
     },
@@ -265,10 +265,10 @@
       "minzoom": 9,
       "maxzoom": 14,
       "bounds": [
-        7.210843,
-        51.220449,
-        7.241275,
-        51.239505
+        7.210834,
+        51.220445,
+        7.241284,
+        51.239513
       ],
       "attribution": "Stadt Wuppertal, tiles.cismet.de/landschaftsundnaturschutz"
     },
@@ -276,7 +276,7 @@
       "type": "geojson",
       "data": {
         "type": "FeatureCollection",
-        "projektbereich_id": "pb-86ab590c",
+        "projektbereich_id": "pb-5aca8fa3",
         "features": [
           {
             "type": "Feature",
@@ -291,30 +291,30 @@
                     ],
                     [
                       7.222201824188232,
-                      51.228532341678886
+                      51.22853570096123
                     ],
                     [
-                      7.222797274589539,
-                      51.22833750288433
+                      7.222791910171509,
+                      51.22834086218086
                     ],
                     [
-                      7.222217917442322,
+                      7.222212553024292,
                       51.2278033716137
                     ],
                     [
-                      7.222346663475037,
-                      51.22768579471531
+                      7.222341299057007,
+                      51.227689154059476
                     ],
                     [
-                      7.2230225801467896,
-                      51.22804188382764
+                      7.22301721572876,
+                      51.22804524314577
                     ],
                     [
-                      7.223784327507019,
-                      51.227047514882685
+                      7.223789691925049,
+                      51.22705087427343
                     ],
                     [
-                      7.224449515342712,
+                      7.224454879760742,
                       51.22728603101396
                     ],
                     [
@@ -322,7 +322,7 @@
                       51.22698368641255
                     ],
                     [
-                      7.22800076007843,
+                      7.22800612449646,
                       51.22807211768199
                     ],
                     [
@@ -330,28 +330,16 @@
                       51.227763059568105
                     ],
                     [
-                      7.2286659479141235,
-                      51.22739017147234
+                      7.228660583496094,
+                      51.227386812106374
                     ],
                     [
-                      7.228848338127136,
-                      51.22719532784211
+                      7.2288429737091064,
+                      51.22719868722203
                     ],
                     [
-                      7.2287517786026,
+                      7.22874641418457,
                       51.2268022786983
-                    ],
-                    [
-                      7.22900390625,
-                      51.226859388611416
-                    ],
-                    [
-                      7.229433059692383,
-                      51.22695681124074
-                    ],
-                    [
-                      7.229433059692383,
-                      51.22695758625061
                     ],
                     [
                       7.230398654937744,
@@ -366,23 +354,23 @@
                       51.22775634089041
                     ],
                     [
-                      7.229921221733093,
+                      7.2299158573150635,
                       51.22795118214546
                     ],
                     [
-                      7.229985594749451,
-                      51.22814938188614
+                      7.2299909591674805,
+                      51.22814602257563
                     ],
                     [
-                      7.2300392389297485,
-                      51.22837781442675
+                      7.230044603347778,
+                      51.228374455132894
                     ],
                     [
                       7.2301411628723145,
-                      51.22865999423496
+                      51.22866335350798
                     ],
                     [
-                      7.230200171470642,
+                      7.230205535888672,
                       51.229086619945235
                     ],
                     [
@@ -391,7 +379,7 @@
                     ],
                     [
                       7.230377197265625,
-                      51.22968792033302
+                      51.2296845611348
                     ],
                     [
                       7.230398654937744,
@@ -403,43 +391,39 @@
                     ],
                     [
                       7.229658365249634,
-                      51.231239843684364
+                      51.231236484599464
                     ],
                     [
-                      7.229363322257996,
-                      51.23200570864748
+                      7.229368686676025,
+                      51.232002349618455
                     ],
                     [
                       7.229379415512085,
-                      51.23224755809284
+                      51.23225091710398
                     ],
                     [
                       7.2293150424957275,
                       51.2323584053305
                     ],
                     [
-                      7.229288220405579,
-                      51.23261704784653
+                      7.229293584823608,
+                      51.23261368886213
                     ],
                     [
                       7.229143381118774,
-                      51.23290591958735
+                      51.23290256062401
                     ],
                     [
-                      7.229030728340149,
-                      51.23315448219179
+                      7.229036092758179,
+                      51.23315784113669
                     ],
                     [
-                      7.22900390625,
-                      51.23314776430121
+                      7.226847410202026,
+                      51.232566663054826
                     ],
                     [
-                      7.226852774620056,
-                      51.23256330406676
-                    ],
-                    [
-                      7.226412892341614,
-                      51.23231473826877
+                      7.226407527923584,
+                      51.232311379262285
                     ],
                     [
                       7.226117849349976,
@@ -447,15 +431,15 @@
                     ],
                     [
                       7.226439714431763,
-                      51.23193852802041
+                      51.231935168986496
                     ],
                     [
                       7.226407527923584,
                       51.231041657253826
                     ],
                     [
-                      7.225382924079895,
-                      51.23111219828456
+                      7.225377559661865,
+                      51.23110883919031
                     ],
                     [
                       7.225066423416138,
@@ -463,22 +447,22 @@
                     ],
                     [
                       7.224454879760742,
-                      51.23109876190611
+                      51.231095402810865
                     ],
                     [
-                      7.2245460748672485,
+                      7.224540710449219,
                       51.23134397519567
                     ],
                     [
-                      7.224277853965759,
+                      7.2242724895477295,
                       51.23151864687895
                     ],
                     [
-                      7.223988175392151,
+                      7.223982810974121,
                       51.23154551938677
                     ],
                     [
-                      7.221971154212952,
+                      7.2219765186309814,
                       51.230564662684316
                     ],
                     [
@@ -486,12 +470,12 @@
                       51.230148128171095
                     ],
                     [
-                      7.222389578819275,
-                      51.2294796495797
+                      7.222384214401245,
+                      51.22947629036628
                     ],
                     [
                       7.222394943237305,
-                      51.2293855915112
+                      51.2293822322909
                     ],
                     [
                       7.221719026565552,
