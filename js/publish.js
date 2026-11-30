@@ -1,7 +1,7 @@
 // Erzeugt aus EINER FeatureCollection (Projektbereich) sechs Styles und veröffentlicht sie in EINEM Git-Commit:
 //   Planungsphase 0: Planungsrecht   (FNP, Regionalplan, LEP, B-Plan, Landschaft/Naturschutz)
 //   Planungsphase 0: Fachkonzepte    (Bodenfunktion, dezentrale Wärmeversorgung, Stadtbaumkonzept)
-//   Planungsphase 0: Erschließung    (noch leer: nur der Umriss des Projektbereichs)
+//   Planungsphase 0: Erschließung    (Straßenhierarchie, Schrägluftbilder in der Infobox)
 //   Planungsphase 1: Ready2Use       (Geltungsbereich, schwarz gestrichelt, + Bebauungsentwurf; Dropdown: "Geltungsbereich" / "Geltungsbereich und Entwurf")
 //   Planungsphase 1: Ready2hack      (TwinFlow 101 bis 106 nach festen Abstandsregeln relativ zu Ready2Use, per Filter-Button schaltbar, mit Datenblatt)
 //   Planungsphase 2: Zukunftsvision  (wie Ready2Use, Geltungsbereich mit doppelter Fläche, Schema mit zwei Häusern, js/vision.js)

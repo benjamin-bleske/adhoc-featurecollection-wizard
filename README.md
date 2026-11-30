@@ -92,7 +92,7 @@ Attribute kommen aus den Tiles, der Gemarkungsname aus der Schlüsseltabelle (au
 - Eignung dezentrale Wärmeversorgung (`https://tiles.cismet.de/kwp_dezentral/style.json`)
 - Stadtbaumkonzept (`https://tiles.cismet.de/stadtbaumkonzept/style.json`)
 
-Die Zuordnung steht in `js/fachdaten.js` (`group` je Eintrag, `GROUPS`) und ist dort leicht änderbar. Keine Luftbilder.
+Die Zuordnung steht in `js/fachdaten.js` (`group` je Eintrag, `GROUPS`) und ist dort leicht änderbar. Keine Luftbilder als Kartenebene (Schrägluftbilder erscheinen nur in der Infobox der Erschließung).
 
 Die Vektor-Styles werden beim Publishen live von `tiles.cismet.de` geladen und eingebaut. Ein Style kann nur ein Sprite haben: der erste Quell-Style mit Sprite behält seine Symbol-/Beschriftungs-Layer (Planungsrecht: B-Plan-Verfahrensnummern, Fachkonzepte: Baumsymbole), bei weiteren entfallen sie.
 
@@ -110,8 +110,10 @@ Regionalplan und Landesentwicklungsplan zeichnen nur bis ca. 1:8000. Als Kachelq
 Klick in den Projektbereich zeigt Gemarkung, Flur, Flurstück(e), Größe und je Style die Fachdaten mit Flächenanteil (bzw. Anzahl):
 - **Planungsrecht:** FNP-Hauptnutzungen, rechtsverbindliche B-Pläne, Landschafts-/Naturschutz (aus den Vector-Tiles), Landesentwicklungsplan (aus dem Kartenbild), Regionalplan (ohne Auswertung), dazu Links zu Legende und Capabilities.
 - **Fachkonzepte** (ohne Nummer, Gemarkung, Flur, Flurstücke und Größe): Bodenfunktion (Flächenanteil), Eignung dezentrale Wärmeversorgung (Flächenanteil), Stadtbaumkonzept (Anzahl Bäume im Bereich).
+- **Erschließung:** Gemarkung, Flur, Flurstück(e), Größe, Legende der Straßenhierarchie und Schrägluftbilder.
 - **Ready2Use (Geltungsbereich):** Gemarkung, Flur, Flurstück(e), Größe.
-- **Ready2hack:** Name, Lage, Beitrag des Ressorts und Info-Symbol zum Datenblatt.
+- **Ready2hack:** Ressort, Stellungnahme als Fließtext und Info-Symbol zum Datenblatt.
+- **Zukunftsvision:** Größe und heutiger Projektbereich.
 
 Klick auf einen Fachdaten-Layer zeigt dessen eigene Infobox.
 
