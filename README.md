@@ -19,7 +19,7 @@ Sie tragen dieselbe Projektbereich-ID (`pb-…`) und verweisen in `layerInfo.lin
 | **Planungsphase 0: Fachkonzepte** | `published/planungsphase-0-fachkonzepte.json` | roter gestrichelter Umriss + Dropdown: Gesamtbewertung der Bodenfunktionen, Eignung dezentrale Wärmeversorgung, Stadtbaumkonzept |
 | **Planungsphase 1: Ready2Use** | `published/planungsphase-1-ready2use.json` | Geltungsbereich (gleiche Geometrie wie der Projektbereich, **schwarz** gestrichelt) und das daraus berechnete **Entwurfsschema**; Dropdown am Layer-Button: **„Geltungsbereich“**, **„PALM-4U IST-Windfeld“**, **„PALM-4U IST-Temperatur“**, **„Geltungsbereich und Entwurf“**, **„PALM-4U SOLL-Windfeld“**, **„PALM-4U SOLL-Temperatur“** (Windfeld und Temperatur sind erfunden) |
 | **Planungsphase 1: Ready2hack** | `published/planungsphase-1-ready2hack.json` | sechs Punkte **TwinFlow 101 bis 106** (je Ressort einer), per **Filter-Button** im Layer-Chip einzeln schaltbar, mit **Datenblatt** |
-| **Planungsphase 2: Zukunftsvision** | `published/planungsphase-2-zukunftsvision.json` | Flächengedächnis: Geltungsbereich mit **doppelter Fläche** (rot gestrichelt), heutiger Projektbereich (schwarze Linie), Entwurf in Bauabschnitten; Dropdown wie Ready2Use |
+| **Planungsphase 2: Zukunftsvision** | `published/planungsphase-2-zukunftsvision.json` | Flächengedächnis: Geltungsbereich mit **doppelter Fläche** (rot gestrichelt), heutiger Projektbereich (schwarze Linie), Schema mit zwei Häusern; Dropdown: Geltungsbereich, Geltungsbereich und Entwurf, PALM-4U SOLL-Windfeld, PALM-4U SOLL-Temperatur (erfunden) |
 | (Datenblatt) | `published/twinflow-datenblatt.html`, `published/twinflow-ressorts.json` | Datenblatt zu den TwinFlows (HTML, per GitHub Pages) und seine Daten |
 | (Quelle) | `published/projektbereich.geojson`, `published/entwurf.geojson` | die gemeinsame Geometrie und die Geometrie des Entwurfs |
 
@@ -49,7 +49,7 @@ Sechs TwinFlows, je Ressort einer (**Annahme: TwinFlow NNN gehört zum Ressort N
 Die Regeln stehen als `dx`/`dy` in `js/ressorts.js`. Der **Filter-Button** (`carmaConf.filterConfig`, Typ `button`, Modus `or`) schaltet jeden TwinFlow einzeln.
 
 ### Datenblatt zu den TwinFlows
-Die Infobox jedes TwinFlows zeigt nur den Namen des Ressorts, die Aufzählungen aus seiner Stellungnahme und ein **Info-Symbol (i)**, das das Datenblatt in einem neuen Tab öffnet (`genericLinks`):
+Die Infobox jedes TwinFlows zeigt nur den Namen des Ressorts, seine Stellungnahme als Fließtext (`FLIESSTEXT` in `js/ressorts.js`) und ein **Info-Symbol (i)**, das das Datenblatt in einem neuen Tab öffnet (`genericLinks`):
 `https://benjamin-bleske.github.io/adhoc-featurecollection-wizard/published/twinflow-datenblatt.html#twinflow-104`.
 Es entsteht bei jedem Publishen neu (`js/datenblatt.js`) und enthält je Ressort zuständige Stellen, Beitrag zum Planungsprozess und das Datenangebot (Links ins Open-Data-Portal NRW).
 - **Wie Datenblätter in carma grundsätzlich angelegt werden** und warum ein neues Datenblatt im Geoportal-Fenster Code in carma braucht: [docs/datenblaetter.md](docs/datenblaetter.md).
@@ -59,8 +59,8 @@ Es entsteht bei jedem Publishen neu (`js/datenblatt.js`) und enthält je Ressort
 ### Planungsphase 2: Zukunftsvision (Flächengedächnis)
 Bei großen Flächen mit heterogenen Eigentümerstrukturen ist der Interessenausgleich langwierig. Die Fläche wird deshalb in kleine Baufelder geteilt und über Jahre in Bauabschnitten entwickelt; ergeben sich Gelegenheitsfenster (z. B. Eigentümerwechsel), wird die Vision fortgesetzt. Der Style hält diese Vision an der Fläche fest (`js/vision.js`):
 - **Geltungsbereich:** der Projektbereich, nach außen gepuffert, bis die Fläche doppelt so groß ist (Löcher werden geschlossen). Er enthält den Projektbereich immer.
-- **Entwurf:** zentraler Grünzug mit Quartiersplatz, Baufelder mit Hofhäusern, Zeilen und Punkthäusern, begrünte Dächer, Bäume. Bauabschnitt 1 liegt auf dem heutigen Projektbereich, 2 bis 4 folgen nach außen. Die Zeithorizonte sind beispielhaft.
-- Klick auf ein Baufeld oder Gebäude zeigt Bauabschnitt, Zeithorizont und Auslöser.
+- **Entwurf (Schema):** die Fläche ist grün, in der hinzugekommenen Fläche stehen zwei Häuser, möglichst weit auseinander.
+- **SOLL-Windfeld und SOLL-Temperatur:** erfundene Beispielbilder (`js/simulation.js`) mit beiden Häusern als Hindernissen, keine Simulationsergebnisse.
 
 ## Schrägluftbilder (Erschließung)
 Beim Publishen entsteht je Fläche des Projektbereichs je Himmelsrichtung (Blick nach Norden, Osten, Süden, Westen) **ein Schrägluftbild-Ausschnitt** (`js/schraegbild.js`, Quelle wie der Schrägluftbild-Modus des Geoportals: `wupp-oblique.cismet.de`, Befliegung 03/2024, CC BY 4.0). Die Infobox in „Planungsphase 0: Erschließung“ zeigt das Nordbild als Vorschau; ein Klick öffnet alle vier als Bildserie (`foto`, `fotos`).

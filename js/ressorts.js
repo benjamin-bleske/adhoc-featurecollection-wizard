@@ -835,6 +835,16 @@ const Ressorts = (() => {
   // Lage der TwinFlows relativ zur Ausdehnung des Geltungsbereichs: dx = Anteil der Ost-West-Breite (+ östlich), dy = Anteil der Nord-Süd-Höhe (+ nördlich)
   const byTwinflow = name => LISTE.find(r => r.twinflow === name);
   // Liste für einen Projektbereich: für Blombach-Süd (Name der Gewerbepotenzialfläche) mit eigenen Diskussionen
+  // Stellungnahme als zusammenhängender Text für die Infobox in Ready2hack (fasst die `hinweise` zusammen, simuliert)
+  const FLIESSTEXT = {
+    101: 'Zunächst ist zu beachten, dass zentrenrelevanter Einzelhandel in die Zentralen Versorgungsbereiche gehört. Den Bedarf an neuen Nutzungen sollte das Vorhaben anhand der Bestandsstatistik zu Gebäuden und Wohnungen nachweisen. Wirkt es über die Stadtgrenzen hinaus, ist frühzeitig die regionale Abstimmung zu suchen.',
+    102: 'Vor der Entwurfsplanung sollten der Auszug Planungsrecht und das Baulastenverzeichnis eingeholt werden; die nötigen Geodaten wie ALKIS, Höhenlinien und Stadtkarten stellt das Geodatenzentrum bereit. Darauf aufbauend sind der Amtliche Lageplan und die Fortführungsvermessungen frühzeitig zu beauftragen. Nach der Fertigstellung ist schließlich die Gebäudeeinmessung erforderlich.',
+    103: 'Am Anfang steht die Aufnahme des Baumbestands, dessen Wurzel- und Kronenbereiche zu schützen sind. Wo Ersatzpflanzungen nötig werden, sind sie mit Pflanzliste und Standortansprüchen abzustimmen. Während der Bauzeit sind außerdem die Kleingartenanlagen und Grünflächen im Umfeld zu schonen.',
+    104: 'Vor Baubeginn sind die Fahrbahnschäden (Schlagloch) instand zu setzen und der Zustand der Straße per Beweissicherung zu dokumentieren. Der Stellplatznachweis ist mit den Bewohnerparkzonen und City-Parkzonen abzustimmen, ergänzt um Radabstellanlagen und eine nachgewiesene ÖPNV-Anbindung (P+R, B+R, Nahverkehrsplan). Dabei ist auch die vorhandene Straßenbeleuchtung zu beachten.',
+    105: 'Grundlage der Genehmigung sind vollständig und rechtzeitig eingereichte Bauvorlagen. Dafür sollten die Baudenkmäler und Denkmalbereichssatzungen im Umfeld auf ihren Umgebungsschutz geprüft werden. Ebenso sind die Gestaltungsanforderungen aus Erhaltungs- und Gestaltungssatzungen zu beachten.',
+    106: 'Zunächst ist zu prüfen, ob der Landschaftsplan oder Schutzgebiete betroffen sind. Bei der Verkehrs- und Baustellenplanung sind zudem die NO2-Belastung und die Umweltzone zu beachten. Mit Blick auf Starkregen sind die Hochwassergefahrenkarte und die Starkregensimulation auszuwerten und ein Entwässerungs- und Rückhaltekonzept nachzuweisen, wofür Gründach- und Solarkataster genutzt werden können.',
+  };
+
   const fuer = namen => (namen ?? []).includes('Blombach-Süd') ? LISTE.map(r => ({ ...r, ...DISKUSSION_BLOMBACH[r.id] })) : LISTE;
-  return { STAND, LISTE, ckan, byTwinflow, fuer };
+  return { STAND, LISTE, FLIESSTEXT, ckan, byTwinflow, fuer };
 })();

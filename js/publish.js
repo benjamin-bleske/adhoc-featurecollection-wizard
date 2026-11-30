@@ -4,7 +4,7 @@
 //   Planungsphase 0: Erschließung    (noch leer: nur der Umriss des Projektbereichs)
 //   Planungsphase 1: Ready2Use       (Geltungsbereich, schwarz gestrichelt, + Bebauungsentwurf; Dropdown: "Geltungsbereich" / "Geltungsbereich und Entwurf")
 //   Planungsphase 1: Ready2hack      (TwinFlow 101 bis 106 nach festen Abstandsregeln relativ zu Ready2Use, per Filter-Button schaltbar, mit Datenblatt)
-//   Planungsphase 2: Zukunftsvision  (wie Ready2Use, Geltungsbereich mit doppelter Fläche, Entwurf in Bauabschnitten, js/vision.js)
+//   Planungsphase 2: Zukunftsvision  (wie Ready2Use, Geltungsbereich mit doppelter Fläche, Schema mit zwei Häusern, js/vision.js)
 // Weil alles aus derselben FeatureCollection entsteht und in einem Commit landet, sind die Styles immer synchron:
 // ein neuer Bereich ersetzt alle sechs gemeinsam.
 const Publish = (() => {
@@ -152,7 +152,6 @@ const Publish = (() => {
   // Alle Punkte müssen INNERHALB des Geltungsbereichs liegen: liegt der Sollpunkt außerhalb der Fläche (unregelmäßige Form,
   // Löcher), wird er auf die nächstgelegene geeignete Stelle innerhalb verschoben (Mindestabstand zum Rand und zu bereits gesetzten Punkten).
   function twinflowPoints(bounds, fc) {
-    const texte = Ressorts.fuer(namen(fc ?? { features: [] }));
     const [x0, y0] = Fachdaten.merc([bounds[0], bounds[1]]), [x1, y1] = Fachdaten.merc([bounds[2], bounds[3]]);
     const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, w = x1 - x0, h = y1 - y0, s = 1 / Math.cos(bounds[1] * Math.PI / 180);
     const polys = fc ? fc.features.flatMap(f => f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).map(poly => poly.map(r => r.map(Fachdaten.merc))) : [];
@@ -182,8 +181,7 @@ const Publish = (() => {
           name: r.twinflow, ressort: r.id, ressort_name: r.name, farbe: r.farbe,
           lage: moved > 1 ? `${r.regel}, auf die nächstgelegene Stelle innerhalb des Geltungsbereichs verschoben (ca. ${Math.round(moved)} m)` : r.regel,
           verschoben_m: Math.round(moved),
-          // Aufzählungen aus der Stellungnahme, eine je Zeile (Arrays überstehen die Vektorkacheln nicht)
-          hinweise: texte[k].stellungnahme.hinweise.join('\n'),
+          stellungnahme: Ressorts.FLIESSTEXT[r.id],
           beitrag: r.beitraege[0], datenblatt: `${PAGES}${FILES.datenblatt}#${Datenblatt.slug(r.twinflow)}`,
           ...(r.bild && { bild: `${PAGES}published/${r.bild}`, bild_hinweis: r.bild_hinweis }),
           info_title: r.twinflow, info_text: `Planungsphase 1: Ready2hack\nLage: ${r.regel}`,
@@ -197,8 +195,8 @@ const Publish = (() => {
   // die Punkte sind über den Filter-Button im Layer-Chip einzeln schaltbar
   function ready2hackStyle(fc, bounds, pbId) {
     const title = TITLES.ready2hack;
-    // Infobox: nur der Name des Ressorts und die Aufzählungen der Stellungnahme; das Info-Symbol führt zum Datenblatt
-    const infobox = "function createInfoBoxInfo(p){ var e = function (x) { return String(x).split('&').join('&amp;').split('<').join('&lt;'); }; return { header: 'Planungsphase 1: Ready2hack', headerColor: p.farbe, title: p.ressort_name, additionalInfo: '<html><ul>' + String(p.hinweise || '').split(String.fromCharCode(10)).map(function (h) { return '<li>' + e(h) + '</li>'; }).join('') + '</ul></html>', genericLinks: [{ url: p.datenblatt, tooltip: 'Datenblatt', iconname: 'info' }]" + (USE_SIM ? ", modal: 'twinFlowSIM'" : '') + " }; }";
+    // Infobox: nur der Name des Ressorts und die Stellungnahme als Fließtext; das Info-Symbol führt zum Datenblatt
+    const infobox = "function createInfoBoxInfo(p){ var e = function (x) { return String(x).split('&').join('&amp;').split('<').join('&lt;'); }; return { header: 'Planungsphase 1: Ready2hack', headerColor: p.farbe, title: p.ressort_name, additionalInfo: '<html>' + e(p.stellungnahme) + '</html>', genericLinks: [{ url: p.datenblatt, tooltip: 'Datenblatt', iconname: 'info' }]" + (USE_SIM ? ", modal: 'twinFlowSIM'" : '') + " }; }";
     const dot = c => `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Ccircle cx='6' cy='6' r='5' fill='${encodeURIComponent(c)}'/%3E%3C/svg%3E`;
     const colorMatch = ['match', ['get', 'name'], ...Ressorts.LISTE.flatMap(r => [r.twinflow, r.farbe]), '#555555'];
     return {
@@ -224,15 +222,19 @@ const Publish = (() => {
   }
 
   // Style "Planungsphase 2: Zukunftsvision" (Flächengedächnis): Funktionsweise wie Ready2Use, aber mit eigenem, doppelt so großem
-  // Geltungsbereich und dem Entwurf in Bauabschnitten (js/vision.js)
+  // Geltungsbereich, einem Schema mit zwei Häusern (js/vision.js) und SOLL-Simulationsbildern (js/simulation.js)
   function visionStyle(vision, pbId) {
     const title = TITLES.vision, { area, design } = vision, st = design.stats, bounds = extent(area);
-    // der heutige Projektbereich (schwarze Linie) ist immer sichtbar, der Rest des Entwurfs nur in der zweiten Ebene
+    // der heutige Projektbereich (schwarze Linie) ist immer sichtbar, Entwurf und Simulationsbilder je nach Ebene im Dropdown
     const alle = Vision.layers('entwurf'), heute = alle.find(l => l.id === 'vision-ausgang');
-    const entLayers = alle.filter(l => l !== heute).map(l => ({ ...l, layout: { ...l.layout, visibility: 'none' } }));
+    const arten = ['wind_soll', 'temp_soll'];
+    const gruppen = { entwurf: alle.filter(l => l !== heute), ...Object.fromEntries(arten.map(k => [k, Simulation.layers('simulation', k)])) };
+    const option = (id, titel, an) => ({ id, title: titel, ...Object.fromEntries(Object.keys(gruppen).map(g => [`vis_${g}`, an.includes(g) ? 'visible' : 'none'])) });
     const options = [
-      { id: 'geltungsbereich', title: 'Geltungsbereich', vis_entwurf: 'none' },
-      { id: 'geltungsbereich_entwurf', title: 'Geltungsbereich und Entwurf', vis_entwurf: 'visible' },
+      option('geltungsbereich', 'Geltungsbereich', []),
+      option('geltungsbereich_entwurf', 'Geltungsbereich und Entwurf', ['entwurf']),
+      option('soll_windfeld', 'PALM-4U SOLL-Windfeld', ['entwurf', 'wind_soll']),
+      option('soll_temperatur', 'PALM-4U SOLL-Temperatur', ['entwurf', 'temp_soll']),
     ];
     const geltung = Fachdaten.infoboxMapping([], { title: 'Geltungsbereich Zukunftsvision', intro: Vision.TEXT });
     const infobox = `function createInfoBoxInfo(p){ var E = (${Vision.INFOBOX}); var G = (${geltung}); return p.kind ? E(p) : G(p); }`;
@@ -243,12 +245,12 @@ const Publish = (() => {
       metadata: {
         adhoc: { projektbereich: pbId, entwurf: st },
         carmaConf: { ...zoomTool(bounds),
-          dynamicStyling: [{ type: 'list', label: 'Ebene', default: 'geltungsbereich', showIcon: false, options, targets: { vis_entwurf: entLayers.map(l => `layers.${l.id}.layout.visibility`) } }],
-          layerInfo: { title, description: `Flächengedächnis über die Zukunftsvision zum Projektbereich ${pbId}: Geltungsbereich mit doppelter Fläche (rot gestrichelt), heutiger Projektbereich in schwarzer Linie. Durch den LLM-Chatbot wurde herausgefunden, dass es Flächen in Remscheid und Solingen gibt, die man Eigentümern im Ringtausch anbieten könnte. Ebene „Geltungsbereich und Entwurf“: Vision in ${st.abschnitte} Bauabschnitten mit ${st.baufelder} Baufeldern, ${st.haeuser} Gebäuden und ${st.baeume} Bäumen, berechnet aus der Geometrie (js/vision.js). Zeithorizonte sind beispielhaft.`,
+          dynamicStyling: [{ type: 'list', label: 'Ebene', default: 'geltungsbereich', showIcon: false, options, targets: Object.fromEntries(Object.entries(gruppen).map(([g, ls]) => [`vis_${g}`, ls.map(l => `layers.${l.id}.layout.visibility`)])) }],
+          layerInfo: { title, description: `Flächengedächnis über die Zukunftsvision zum Projektbereich ${pbId}: Geltungsbereich mit doppelter Fläche (rot gestrichelt), heutiger Projektbereich in schwarzer Linie. Durch den LLM-Chatbot wurde herausgefunden, dass es Flächen in Remscheid und Solingen gibt, die man Eigentümern im Ringtausch anbieten könnte. Ebene „Geltungsbereich und Entwurf“: Schema mit grüner Fläche und ${st.haeuser} Häusern in der hinzugekommenen Fläche (js/vision.js). Die Ebenen zu Windfeld und Temperatur (SOLL) sind erfundene Beispielbilder, keine Ergebnisse aus PALM-4U oder einer anderen Simulation.`,
             links: siblings('vision'), keywords: ['adhoc', pbId, `carmaconf://infoBoxMapping:${infobox}`] } },
       },
-      sources: { adhoc: { type: 'geojson', data: { ...area, projektbereich_id: pbId } }, entwurf: { type: 'geojson', data: design } },
-      layers: [fill, ...entLayers, line, heute],
+      sources: { adhoc: { type: 'geojson', data: { ...area, projektbereich_id: pbId } }, entwurf: { type: 'geojson', data: design }, simulation: { type: 'geojson', data: Simulation.build(area, design, ['soll']) } },
+      layers: [fill, ...Object.values(gruppen).flat().map(l => ({ ...l, layout: { ...l.layout, visibility: 'none' } })), line, heute],
     };
   }
 
@@ -303,7 +305,7 @@ const Publish = (() => {
       [FILES.erschliessung]: JSON.stringify(styles.erschliessung, null, 2),
       [FILES.ready2use]: JSON.stringify(styles.ready2use),
       [FILES.ready2hack]: JSON.stringify(styles.ready2hack, null, 2),
-      [FILES.vision]: JSON.stringify(styles.vision, null, 2),
+      [FILES.vision]: JSON.stringify(styles.vision),
       [FILES.visiongeo]: JSON.stringify({ type: 'FeatureCollection', projektbereich_id: id, features: [...vision.area.features, ...vision.design.features] }, null, 2),
       [FILES.projektbereich]: JSON.stringify({ ...fc, projektbereich_id: id }, null, 2),
       [FILES.entwurfgeo]: JSON.stringify(design, null, 2),
