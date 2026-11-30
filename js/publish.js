@@ -60,6 +60,8 @@ const Publish = (() => {
     };
   }
 
+  const bildPfad = (pbId, i, richtung) => `published/img/schraegbild-${richtung}-${pbId}-${i + 1}.jpg`;
+
   // gestrichelter Umriss ohne sichtbare Füllung (die Fläche ist praktisch unsichtbar, damit ein Klick die Infobox öffnet)
   const outlineLayers = color => [
     { id: 'adhoc-fill', type: 'fill', source: 'adhoc', paint: { 'fill-color': color, 'fill-opacity': 0.000001 } },
@@ -73,8 +75,12 @@ const Publish = (() => {
   const siblings = except => ['planungsrecht', 'fachkonzepte', 'erschliessung', 'ready2use', 'ready2hack', 'vision'].filter(k => k !== except).map(k => sibling(k, titleOf(k)));
 
   // Styles der Planungsphase 0 (eine Gruppe aus Fachdaten.GROUPS je Style; ohne Fachdaten bleibt nur der Umriss)
-  function groupStyle(gid, fc, bounds, pbId) {
+  function groupStyle(gid, fc, bounds, pbId, bilder = []) {
     const g = Fachdaten.GROUPS[gid];
+    // je Fläche die Vorschau (Schrägluftbild) als Eigenschaft für die Infobox
+    const mitBild = !g.schraegbild ? fc : { ...fc, features: fc.features.map((f, i) => ({ ...f, properties: { ...f.properties,
+      ...Object.fromEntries(Object.keys(bilder[i] ?? {}).map(r => [`schraegbild_${r}`, raw(bildPfad(pbId, i, r))])) } })) };
+    const hatBild = mitBild !== fc && bilder.some(b => Object.keys(b ?? {}).length);
     const ids = (fc.fachdaten ?? []).filter(id => Fachdaten.CATALOG.find(c => c.id === id)?.group === gid);
     const fd = Fachdaten.toStyleParts(ids, bounds);
     const ds = Fachdaten.toDynamicStyling(ids, fd.byEntry);
@@ -86,9 +92,9 @@ const Publish = (() => {
       metadata: {
         adhoc: { projektbereich: pbId, styles: FILES },
         carmaConf: { ...(ds.length && { dynamicStyling: ds }), ...zoomTool(bounds),
-          layerInfo: { title: g.title, description: [...(g.vorspann ? [g.vorspann] : []), `Projektbereich ${pbId}, gemeinsam veröffentlicht mit allen Planungsphase-Styles.`, ...(g.description ? [g.description] : []), ...Fachdaten.describe(ids)].join('\n'), links, keywords } },
+          layerInfo: { title: g.title, description: [...(g.vorspann ? [g.vorspann] : []), `Projektbereich ${pbId}, gemeinsam veröffentlicht mit allen Planungsphase-Styles.`, ...(g.description ? [g.description] : []), ...Fachdaten.describe(ids), ...(hatBild ? [`Bilder in der Infobox: ${Schraegbild.QUELLE}.`] : [])].join('\n'), links, keywords } },
       },
-      sources: { ...fd.sources, adhoc: { type: 'geojson', data: fcFor(fc, ['info_' + gid], pbId) } },
+      sources: { ...fd.sources, adhoc: { type: 'geojson', data: fcFor(mitBild, ['info_' + gid], pbId) } },
       layers: [
         ...fd.layers,
         ...outlineLayers('#e00000'),
@@ -135,6 +141,7 @@ const Publish = (() => {
   // Alle Punkte müssen INNERHALB des Geltungsbereichs liegen: liegt der Sollpunkt außerhalb der Fläche (unregelmäßige Form,
   // Löcher), wird er auf die nächstgelegene geeignete Stelle innerhalb verschoben (Mindestabstand zum Rand und zu bereits gesetzten Punkten).
   function twinflowPoints(bounds, fc) {
+    const texte = Ressorts.fuer(namen(fc ?? { features: [] }));
     const [x0, y0] = Fachdaten.merc([bounds[0], bounds[1]]), [x1, y1] = Fachdaten.merc([bounds[2], bounds[3]]);
     const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, w = x1 - x0, h = y1 - y0, s = 1 / Math.cos(bounds[1] * Math.PI / 180);
     const polys = fc ? fc.features.flatMap(f => f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).map(poly => poly.map(r => r.map(Fachdaten.merc))) : [];
@@ -164,6 +171,8 @@ const Publish = (() => {
           name: r.twinflow, ressort: r.id, ressort_name: r.name, farbe: r.farbe,
           lage: moved > 1 ? `${r.regel}, auf die nächstgelegene Stelle innerhalb des Geltungsbereichs verschoben (ca. ${Math.round(moved)} m)` : r.regel,
           verschoben_m: Math.round(moved),
+          // Aufzählungen aus der Stellungnahme, eine je Zeile (Arrays überstehen die Vektorkacheln nicht)
+          hinweise: texte[k].stellungnahme.hinweise.join('\n'),
           beitrag: r.beitraege[0], datenblatt: `${PAGES}${FILES.datenblatt}#${Datenblatt.slug(r.twinflow)}`,
           ...(r.bild && { bild: `${PAGES}published/${r.bild}`, bild_hinweis: r.bild_hinweis }),
           info_title: r.twinflow, info_text: `Planungsphase 1: Ready2hack\nLage: ${r.regel}`,
@@ -177,7 +186,8 @@ const Publish = (() => {
   // die Punkte sind über den Filter-Button im Layer-Chip einzeln schaltbar
   function ready2hackStyle(fc, bounds, pbId) {
     const title = TITLES.ready2hack;
-    const infobox = "function createInfoBoxInfo(p){ var e = function (x) { return String(x).split('&').join('&amp;').split('<').join('&lt;'); }; return { header: 'Planungsphase 1: Ready2hack', headerColor: p.farbe, title: p.name, subtitle: 'Ressort ' + p.ressort + ': ' + p.ressort_name, additionalInfo: '<html><b>Lage:</b> ' + e(p.lage) + '<br/><b>Beitrag:</b> ' + e(p.beitrag) + '<br/><small>Stellungnahme, Datenangebot und Diskussion im Datenblatt (Info-Symbol).</small>' + (p.bild ? '<br/><img src=\\'' + p.bild + '\\' alt=\\'Schlagloch\\' style=\\'width:100%;margin-top:6px\\'/><br/><small>' + e(p.bild_hinweis) + '</small>' : '') + '</html>', genericLinks: [{ url: p.datenblatt, tooltip: 'Datenblatt', iconname: 'info' }]" + (USE_SIM ? ", modal: 'twinFlowSIM'" : '') + " }; }";
+    // Infobox: nur der Name des Ressorts und die Aufzählungen der Stellungnahme; das Info-Symbol führt zum Datenblatt
+    const infobox = "function createInfoBoxInfo(p){ var e = function (x) { return String(x).split('&').join('&amp;').split('<').join('&lt;'); }; return { header: 'Planungsphase 1: Ready2hack', headerColor: p.farbe, title: p.ressort_name, additionalInfo: '<html><ul>' + String(p.hinweise || '').split(String.fromCharCode(10)).map(function (h) { return '<li>' + e(h) + '</li>'; }).join('') + '</ul></html>', genericLinks: [{ url: p.datenblatt, tooltip: 'Datenblatt', iconname: 'info' }]" + (USE_SIM ? ", modal: 'twinFlowSIM'" : '') + " }; }";
     const dot = c => `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Ccircle cx='6' cy='6' r='5' fill='${encodeURIComponent(c)}'/%3E%3C/svg%3E`;
     const colorMatch = ['match', ['get', 'name'], ...Ressorts.LISTE.flatMap(r => [r.twinflow, r.farbe]), '#555555'];
     return {
@@ -232,12 +242,12 @@ const Publish = (() => {
   }
 
   // alle sechs Styles aus derselben FeatureCollection
-  function buildStyles(fc, design = Entwurf.build(fc), vision = Vision.build(fc)) {
+  function buildStyles(fc, design = Entwurf.build(fc), vision = Vision.build(fc), bilder = []) {
     const bounds = extent(fc), pbId = projektbereichId(fc);
     return {
       planungsrecht: groupStyle('planungsrecht', fc, bounds, pbId),
       fachkonzepte: groupStyle('fachkonzepte', fc, bounds, pbId),
-      erschliessung: groupStyle('erschliessung', fc, bounds, pbId),
+      erschliessung: groupStyle('erschliessung', fc, bounds, pbId, bilder),
       ready2use: ready2useStyle(fc, bounds, pbId, design),
       ready2hack: ready2hackStyle(fc, bounds, pbId),
       vision: visionStyle(vision, pbId),
@@ -259,8 +269,14 @@ const Publish = (() => {
     const parent = (await j(`${base}/git/ref/heads/${CFG.branch}`)).object.sha;
     const treeSha = (await j(`${base}/git/commits/${parent}`)).tree.sha;
     const existing = new Set((await j(`${base}/git/trees/${treeSha}?recursive=1`)).tree.map(t => t.path));
-    const tree = Object.entries(files).filter(([p, c]) => c !== null || existing.has(p))
-      .map(([path, c]) => c === null ? { path, mode: '100644', type: 'blob', sha: null } : { path, mode: '100644', type: 'blob', content: c });
+    // Binärdateien ({ base64 }) müssen vorab als Blob angelegt werden
+    const tree = await Promise.all(Object.entries(files).filter(([p, c]) => c !== null || existing.has(p))
+      .map(async ([path, c]) => {
+        const e = { path, mode: '100644', type: 'blob' };
+        if (c === null) return { ...e, sha: null };
+        if (!c.base64) return { ...e, content: c };
+        return { ...e, sha: (await j(`${base}/git/blobs`, { method: 'POST', body: JSON.stringify({ content: c.base64, encoding: 'base64' }) })).sha };
+      }));
     const newTree = await j(`${base}/git/trees`, { method: 'POST', body: JSON.stringify({ base_tree: treeSha, tree }) });
     const commit = await j(`${base}/git/commits`, { method: 'POST', body: JSON.stringify({ message, tree: newTree.sha, parents: [parent] }) });
     await j(`${base}/git/refs/heads/${CFG.branch}`, { method: 'PATCH', body: JSON.stringify({ sha: commit.sha }) });
@@ -268,8 +284,8 @@ const Publish = (() => {
   }
 
   // Alle Dateien des Publish (Pfad -> Inhalt; null = löschen), ohne Netzwerk. Vorher Fachdaten.load/analyse aufrufen (wie step-result.js).
-  function buildFiles(fc) {
-    const design = Entwurf.build(fc), vision = Vision.build(fc), styles = buildStyles(fc, design, vision), id = projektbereichId(fc);
+  function buildFiles(fc, bilder = []) {
+    const design = Entwurf.build(fc), vision = Vision.build(fc), styles = buildStyles(fc, design, vision, bilder), id = projektbereichId(fc);
     const files = {
       [FILES.planungsrecht]: JSON.stringify(styles.planungsrecht, null, 2),
       [FILES.fachkonzepte]: JSON.stringify(styles.fachkonzepte, null, 2),
@@ -282,6 +298,7 @@ const Publish = (() => {
       [FILES.entwurfgeo]: JSON.stringify(design, null, 2),
       [FILES.ressorts]: JSON.stringify({ stand: Ressorts.STAND, ressorts: Ressorts.fuer(namen(fc)) }, null, 2),
       [FILES.datenblatt]: Datenblatt.build(twinflowPoints(extent(fc), fc), { id, zeilen: (fc.features[0]?.properties.info_text || '').split('\n'), namen: namen(fc) }),
+      ...Object.fromEntries(bilder.flatMap((b, i) => Object.entries(b ?? {}).map(([r, base64]) => [bildPfad(id, i, r), { base64 }]))),
       ...Object.fromEntries(LEGACY.map(p => [p, null])),
     };
     return { id, files };
@@ -289,8 +306,8 @@ const Publish = (() => {
 
   // Publiziert alle Styles gemeinsam. Die URLs enthalten die Commit-SHA: unveränderlich und sofort aktuell
   // (raw.githubusercontent.com cached pro Pfad ~5 Min und ignoriert ?query).
-  async function publish(fc, token) {
-    const { id, files } = buildFiles(fc);
+  async function publish(fc, token, bilder = []) {
+    const { id, files } = buildFiles(fc, bilder);
     const sha = await commitFiles(files, token, `Publish Projektbereich ${id} (Planungsphase 0 bis 2, inkl. Entwürfen und Datenblatt) ${new Date().toISOString()}`);
     return { sha, id, urls: Object.fromEntries(Object.keys(FILES).map(k => [k, raw(FILES[k], sha)])) };
   }

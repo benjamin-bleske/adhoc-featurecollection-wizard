@@ -6,18 +6,19 @@
 const Fachdaten = (() => {
   const caps = base => `${base}?REQUEST=GetCapabilities&SERVICE=WMS`;
 
-  const ERSCHLIESSUNG_TEXT = 'In diesem Schritt können Manipulationen am DGM und DOM vorgenommen werden. Bei der Fläche Blombach-Süd ist etwa relevant herauszufinden, wie viel Boden in m3 wegtransportiert werden müsste, um die Fläche eben herzurichten. Bei diesem Schritt sind aber auch das Hochziehen von abstrakten 3D-Kuben, das Begrünen einzelner Seiten oder Dächer und das Platzieren von Bäumen möglich. (Simcity-Simulationen) Die Simcity-Simulationen dienen nachher als Datei zur Erzeugung des statischen Treibers. Zusätzlich wird das bestehende Straßennetz mit den verschiedenen Baulastträgern bereitgestellt, sowie die Luftbildschrägaufnahmen.';
+  const ERSCHLIESSUNG_TEXT = 'In diesem Schritt können Manipulationen am DGM und DOM vorgenommen werden. Bei der Fläche Blombach-Süd ist etwa relevant herauszufinden, wie viel Boden in m3 wegtransportiert werden müsste, um die Fläche eben herzurichten. Bei diesem Schritt sind aber auch das Hochziehen von abstrakten 3D-Kuben, das Begrünen einzelner Seiten oder Dächer und das Platzieren von Bäumen möglich. (Simcity-Simulationen) Die Simcity-Simulationen dienen nachher als Datei zur Erzeugung des statischen Treibers. Zusätzlich wird das bestehende Straßennetz mit der Straßenhierarchie (Bundesautobahnen, Hauptverkehrsstraße, Haupterschließungsstraße, Wohn-/Anliegerstraße, Verkehrsberuhigter Bereich, Fußgängergeschäftsstraße, Hauptgeschäftsstraße) bereitgestellt, sowie die Luftbildschrägaufnahmen.';
 
-  // Styles der Planungsphase 0 im Geoportal: "Planungsrecht", "Fachkonzepte" und "Erschließung" (noch ohne Fachdaten)
+  // Styles der Planungsphase 0 im Geoportal: "Planungsrecht", "Fachkonzepte" und "Erschließung"
   const GROUPS = {
     planungsrecht: { title: 'Planungsphase 0: Planungsrecht', file: 'published/planungsphase-0-planungsrecht.json',
       // steht im Inhalt (Abstract) ganz oben
       vorspann: 'In diesem Schritt markiert der Planer einen Projektbereich und macht grundsätzliche planungsrechtliche Abfragen zum FNP, Regionalplan, LEP, bestehenden B-Plan-Verfahren und landschafts- und naturschutzrechtlichen Fragestellungen. Die Infobox zeigt in diesem Beispiel eine kurze Antwort auf die beschriebenen Fragestellungen.' },
     fachkonzepte: { title: 'Planungsphase 0: Fachkonzepte', file: 'published/planungsphase-0-fachkonzepte.json' },
     erschliessung: { title: 'Planungsphase 0: Erschließung', file: 'published/planungsphase-0-erschliessung.json',
-      description: 'Erschließung bezeichnet im deutschen Bau- und Planungsrecht die Gesamtheit aller Maßnahmen, die ein unbebautes Grundstück überhaupt erst bebaubar und nutzbar machen. Noch ohne Fachdaten.',
+      description: 'Erschließung bezeichnet im deutschen Bau- und Planungsrecht die Gesamtheit aller Maßnahmen, die ein unbebautes Grundstück überhaupt erst bebaubar und nutzbar machen.',
       // fester Text: oben in der Infobox und oben im Inhalt (Abstract)
-      infoText: ERSCHLIESSUNG_TEXT, vorspann: ERSCHLIESSUNG_TEXT },
+      infoText: ERSCHLIESSUNG_TEXT, vorspann: ERSCHLIESSUNG_TEXT,
+      schraegbild: true }, // Schrägluftbilder aus vier Richtungen in der Infobox, js/schraegbild.js
   };
 
   const CATALOG = [
@@ -70,6 +71,13 @@ const Fachdaten = (() => {
       styleUrl: 'https://tiles.cismet.de/stadtbaumkonzept/style.json', sourceLayer: 'stadtbaumkonzept',
       description: 'Geplante Baumstandorte und Baumarten des Stadtbaumkonzepts (Pflanzsaison 26/27).',
       source: 'Stadt Wuppertal, tiles.cismet.de/stadtbaumkonzept' },
+    // kacheln: WMS wird gekachelt geladen (auch bei Nahzoom scharf), ohne Auswertung in der Infobox
+    { id: 'strassenhierarchie', group: 'erschliessung', kind: 'wms', kacheln: true, vorausgewaehlt: true, label: 'Straßenhierarchie',
+      description: 'Straßenhierarchie auf Grundlage des Straßennetzes aus dem Wuppertaler Verkehrsmodell, Beschlussstand Dezember 2024.',
+      source: 'Stadt Wuppertal, maps.wuppertal.de/verkehr',
+      capabilities: caps('https://maps.wuppertal.de/verkehr'),
+      legend: 'https://maps.wuppertal.de/verkehr?service=WMS&version=1.1.1&request=GetLegendGraphic&format=image/png&layer=strassenhierarchie',
+      getMap: { base: 'https://maps.wuppertal.de/verkehr', layers: 'strassenhierarchie' } },
   ];
 
   const byId = id => CATALOG.find(c => c.id === id);
@@ -168,7 +176,12 @@ const Fachdaten = (() => {
     const b = bounds && abrufbereich(bounds);
     for (const c of selected(ids)) {
       byEntry[c.id] = [];
-      if (c.kind === 'wms') {
+      if (c.kind === 'wms' && c.kacheln) {
+        sources[`fd-${c.id}`] = { type: 'raster', tileSize: 256, ...(b && { bounds: b }), attribution: c.source,
+          tiles: [`${c.getMap.base}?service=WMS&version=1.1.1&request=GetMap&layers=${c.getMap.layers}&styles=&format=image/png&transparent=true&srs=EPSG:3857&width=256&height=256&bbox={bbox-epsg-3857}`] };
+        layers.push({ id: `fd-${c.id}`, type: 'raster', source: `fd-${c.id}`, layout: { visibility: 'none' }, paint: { 'raster-opacity': c.opacity ?? 1 }, metadata: { fachdaten: c.label } });
+        byEntry[c.id].push(`fd-${c.id}`);
+      } else if (c.kind === 'wms') {
         // Ein einzelnes GetMap-Bild genau für den Abrufbereich: bleibt auf das Rechteck begrenzt und verschwindet bei Nahzoom nicht
         // (die Dienste zeichnen nur bis ca. 1:8000, daher mind. 4 m pro Pixel).
         if (!b) { delete byEntry[c.id]; continue; }
@@ -224,7 +237,7 @@ const Fachdaten = (() => {
 
   // Kompakte HTML-Zeilen zu den WMS-Kartenwerken: Auswertung (falls möglich) + Links
   function capabilitiesHtml(ids) {
-    return selected(ids).filter(c => c.kind === 'wms').map(c => {
+    return selected(ids).filter(c => c.kind === 'wms' && !c.kacheln).map(c => {
       const an = analysis[c.id];
       const val = an?.length ? an.map(x => `${esc(x.name)} (${Math.max(1, Math.round(x.share * 100))} %)`).join(', ') : c.noAnalysis ? 'keine Auswertung möglich' : 'keine Festlegung erkannt';
       const links = [c.legend && `<a href="${c.legend}">Legende</a>`, `<a href="${c.capabilities.replace(/&/g, '&amp;')}">Capabilities</a>`].filter(Boolean).join(' · ');
@@ -238,13 +251,14 @@ const Fachdaten = (() => {
     const capsHtml = capabilitiesHtml(ids);
     const base = title ? "(p.info_title + '\\n' + (p.info_text || ''))" : "(p.info_text || '')";
     const raw = extraKey ? `(${base} + '\\n' + (p.${extraKey} || ''))` : base;
-    const adhoc = `var e = function (x) { return String(x).split('&').join('&amp;').split('<').join('&lt;'); }; var t = ${raw}.split('\\n').filter(function (l) { return l; }).map(function (l) { var i = l.indexOf(': '); return i > 0 && i < 48 ? '<b>' + e(l.slice(0, i + 1)) + '</b>' + e(l.slice(i + 1)) : e(l); }).join('<br/>'); return { title: ${title ? JSON.stringify(title) : 'p.info_title'}, additionalInfo: '<html>' + ${JSON.stringify(intro ? esc(intro) + '<br/><br/>' : '')} + t + ${JSON.stringify(capsHtml ? '<br/>' + capsHtml : '')} + '</html>' };`;
+    // fotos: Schrägluftbilder des Features (je Blickrichtung eines); Vorschau ist das erste, Klick öffnet die Bildserie
+    const adhoc = `var f = ['nord', 'ost', 'sued', 'west'].map(function (r) { return p['schraegbild_' + r]; }).filter(Boolean); var e = function (x) { return String(x).split('&').join('&amp;').split('<').join('&lt;'); }; var t = ${raw}.split('\\n').filter(function (l) { return l; }).map(function (l) { var i = l.indexOf(': '); return i > 0 && i < 48 ? '<b>' + e(l.slice(0, i + 1)) + '</b>' + e(l.slice(i + 1)) : e(l); }).join('<br/>'); return { title: ${title ? JSON.stringify(title) : 'p.info_title'}, foto: f[0], fotos: f.length ? f : undefined, additionalInfo: '<html>' + ${JSON.stringify(intro ? esc(intro) + '<br/><br/>' : '')} + t + ${JSON.stringify(capsHtml ? '<br/>' + capsHtml : '')} + '</html>' };`;
     const code = `function createInfoBoxInfo(p){ var M = { ${fns.join(', ')} }; var sl = p.carmaInfo && p.carmaInfo.sourceLayer; if (sl && M[sl]) { return M[sl](p); } ${adhoc} }`;
     return code.replace(/\s*\n\s*/g, ' ');
   }
 
   const describe = ids => selected(ids).map(c => `${c.label}: ${c.description} (Quelle: ${c.source})`);
-  const links = ids => selected(ids).flatMap(c => [c.styleUrl && { url: c.styleUrl, text: `${c.label} (Style)` }, c.capabilities && { url: c.capabilities, text: `${c.label} (GetCapabilities)` }].filter(Boolean));
+  const links = ids => selected(ids).flatMap(c => [c.styleUrl && { url: c.styleUrl, text: `${c.label} (Style)` }, c.capabilities && { url: c.capabilities, text: `${c.label} (GetCapabilities)` }, c.kacheln && c.legend && { url: c.legend, text: `${c.label} (Legende)` }].filter(Boolean));
 
   return { merc, unmerc, CATALOG, GROUPS, load, analyse, analysis, errors, abrufbereich, toStyleParts, toDynamicStyling, bboxFeature, infoboxMapping, describe, links };
 })();

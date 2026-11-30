@@ -27,11 +27,15 @@ const ResultStep = (() => {
         const errs = await Fachdaten.load(fc.fachdaten);
         await Fachdaten.analyse(fc);
         if (errs.length) api.status('Hinweis, nicht ladbar: ' + errs.join('; '));
-        const r = await Publish.publish(fc, tok.value);
+        // Vorschaubilder sind Beiwerk: schlägt das fehl, wird trotzdem publisht
+        api.status('Erzeuge Schrägluftbild-Vorschau …');
+        const schraeg = await Schraegbild.build(fc).catch(err => ({ bilder: [], fehler: [err.message] }));
+        api.status('Publishe …');
+        const r = await Publish.publish(fc, tok.value, schraeg.bilder);
         const names = { planungsrecht: 'Planungsphase 0: Planungsrecht', fachkonzepte: 'Planungsphase 0: Fachkonzepte', erschliessung: 'Planungsphase 0: Erschließung', ready2use: 'Planungsphase 1: Ready2Use', ready2hack: 'Planungsphase 1: Ready2hack', vision: 'Planungsphase 2: Zukunftsvision', projektbereich: 'Projektbereich (GeoJSON)' };
         wrap.querySelector('#pubmsg').innerHTML = `Veröffentlicht in <b>einem</b> Commit (${r.sha.slice(0, 7)}), Projektbereich ${r.id}. Diese Links ins Geoportal ziehen:<ul>` +
           Object.entries(r.urls).filter(([k]) => !['projektbereich', 'entwurfgeo', 'visiongeo', 'datenblatt', 'ressorts'].includes(k)).map(([k, u]) => `<li>${names[k]}: <a target="_blank" rel="noopener" href="${u}">${u}</a></li>`).join('') + '</ul>';
-        api.status('Veröffentlicht.');
+        api.status(schraeg.fehler.length ? 'Veröffentlicht, aber ohne vollständige Schrägluftbild-Vorschau: ' + schraeg.fehler.join('; ') : 'Veröffentlicht.');
       } catch (err) { api.status('Fehler: ' + err.message); }
     };
     root.append(wrap);
