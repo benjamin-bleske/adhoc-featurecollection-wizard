@@ -236,7 +236,7 @@ const Publish = (() => {
       option('soll_windfeld', 'PALM-4U SOLL-Windfeld', ['entwurf', 'wind_soll']),
       option('soll_temperatur', 'PALM-4U SOLL-Temperatur', ['entwurf', 'temp_soll']),
     ];
-    const geltung = Fachdaten.infoboxMapping([], { title: 'Projektbereich Zukunftsvision', intro: Vision.TEXT });
+    const geltung = Fachdaten.infoboxMapping([], { title: 'Projektbereich Zukunftsvision' });
     const infobox = `function createInfoBoxInfo(p){ var E = (${Vision.INFOBOX}); var G = (${geltung}); return p.kind ? E(p) : G(p); }`;
     const [fill, line] = outlineLayers('#e00000'); // erweiterter Geltungsbereich: rot gestrichelt
     return {
@@ -246,7 +246,7 @@ const Publish = (() => {
         adhoc: { projektbereich: pbId, entwurf: st },
         carmaConf: { ...zoomTool(bounds),
           dynamicStyling: [{ type: 'list', label: 'Ebene', default: 'geltungsbereich', showIcon: false, options, targets: Object.fromEntries(Object.entries(gruppen).map(([g, ls]) => [`vis_${g}`, ls.map(l => `layers.${l.id}.layout.visibility`)])) }],
-          layerInfo: { title, description: `Projektbereich Zukunftsvision: Flächengedächnis zum Projektbereich ${pbId} mit doppelter Fläche (rot gestrichelt), heutiger Projektbereich in schwarzer Linie. Die Fläche wird über Jahre in Bauabschnitten entwickelt; ergeben sich Gelegenheitsfenster, etwa durch Eigentümerwechsel, wird die Vision fortgesetzt. Durch den LLM-Chatbot wurde herausgefunden, dass es Flächen in Remscheid und Solingen gibt, die man Eigentümern im Ringtausch anbieten könnte. Ebene „Projektbereich Zukunftsvision und Entwurf“: Schema mit grüner Fläche und ${st.haeuser} Häusern in der hinzugekommenen Fläche (js/vision.js). Die Ebenen zu Windfeld und Temperatur (SOLL) sind erfundene Beispielbilder, keine Ergebnisse aus PALM-4U oder einer anderen Simulation.`,
+          layerInfo: { title, description: [Vision.TEXT, UMBRUCH, `Projektbereich Zukunftsvision: Flächengedächnis zum Projektbereich ${pbId} mit doppelter Fläche (rot gestrichelt), heutiger Projektbereich schwarz gestrichelt. Durch den LLM-Chatbot wurde herausgefunden, dass es Flächen in Remscheid und Solingen gibt, die man Eigentümern im Ringtausch anbieten könnte. Ebene „Projektbereich Zukunftsvision und Entwurf“: im heutigen Projektbereich deckungsgleich der Entwurf aus „Planungsphase 1: Ready2Use“, in der hinzugekommenen grünen Fläche ${st.haeuser} weitere Häuser (js/vision.js). Die Ebenen zu Windfeld und Temperatur (SOLL) sind erfundene Beispielbilder, keine Ergebnisse aus PALM-4U oder einer anderen Simulation.`].join('\n'),
             links: siblings('vision'), keywords: ['adhoc', pbId, `carmaconf://infoBoxMapping:${infobox}`] } },
       },
       sources: { adhoc: { type: 'geojson', data: { ...area, projektbereich_id: pbId } }, entwurf: { type: 'geojson', data: design }, simulation: { type: 'geojson', data: Simulation.build(area, design, ['soll']) } },

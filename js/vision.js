@@ -1,6 +1,6 @@
 // Planungsphase 2: Zukunftsvision einer Fläche als Flächengedächnis.
-// Geltungsbereich = Projektbereich, nach außen gepuffert auf die doppelte Fläche. Entwurfsschema: die Fläche ist grün, in der
-// hinzugekommenen Fläche stehen zwei Häuser. Rein rechnerisch (kein Zufall), wie js/entwurf.js.
+// Geltungsbereich = Projektbereich, nach außen gepuffert auf die doppelte Fläche. Entwurfsschema: im heutigen Projektbereich
+// deckungsgleich der Entwurf aus Ready2Use (Entwurf.build), außen grün mit zwei weiteren Häusern. Rein rechnerisch (kein Zufall), wie js/entwurf.js.
 // Benötigt: Fachdaten.merc/unmerc, Entwurf (Geometrie-Helfer) und polygonClipping.
 const Vision = (() => {
   const FLAECHEN_FAKTOR = 2;
@@ -84,15 +84,18 @@ const Vision = (() => {
       const first = rect(u - l / 2, u + l / 2, v, v)[0];
       feats.push({ kind: 'haus_teilung', geometry: { type: 'LineString', coordinates: [first[0], first[1]] }, props: { titel: `Haus ${k + 1} (Schema)` } }); // Firstlinie
     });
+    // im heutigen Projektbereich exakt der Entwurf aus Ready2Use (gleiche Funktion, gleiche Geometrie)
+    const innen = Entwurf.build(fc).features.map(f => ({ ...f, properties: { titel: 'Grünfläche', ...f.properties,
+      kind: f.properties.kind === 'gruen' ? 'gruen_innen' : f.properties.kind } }));
     // heutiger Projektbereich als Bezug
-    feats.push({ kind: 'ausgang', geometry: origin, props: { titel: 'Heutiger Projektbereich' } });
+    const ausgang = [{ kind: 'ausgang', geometry: origin, props: { titel: 'Heutiger Projektbereich' } }];
 
     const ring = Entwurf.toGeoJSON([{ kind: 'x', geometry: P, props: {} }])[0].geometry;
     return {
       area: { type: 'FeatureCollection', features: [{ type: 'Feature', geometry: ring, properties: {
         role: 'zukunftsvision', flaeche_m2: m2, info_title: 'Flächengedächnis',
         info_text: `Größe: ${Format.ca(m2)}\nHeutiger Projektbereich: ${Format.ca(vorher)}` } }] },
-      design: { type: 'FeatureCollection', features: Entwurf.toGeoJSON(feats),
+      design: { type: 'FeatureCollection', features: [...Entwurf.toGeoJSON(feats), ...innen, ...Entwurf.toGeoJSON(ausgang)],
         stats: { haeuser: haeuser.length, flaeche_m2: m2, ausgangsflaeche_m2: vorher } },
     };
   }
@@ -104,12 +107,13 @@ const Vision = (() => {
     const is = kind => ['==', ['get', 'kind'], kind];
     const fill = (id, kind, paint) => ({ id: `vision-${id}`, type: 'fill', source, filter: is(kind), paint });
     const line = (id, kind, paint) => ({ id: `vision-${id}`, type: 'line', source, filter: is(kind), layout: { 'line-join': 'round' }, paint });
+    const gleich = id => ({ ...Entwurf.layers(source).find(l => l.id === `entwurf-${id}`), id: `vision-${id}` });
     return [
       fill('gruen', 'gruen', { 'fill-color': '#a9bd88' }),
-      fill('haus', 'haus', { 'fill-color': '#ffffff' }),
-      line('haus-rand', 'haus', { 'line-color': '#1c1c1c', 'line-width': ['interpolate', ['linear'], ['zoom'], 14, 0.6, 20, 2] }),
-      line('haus-teilung', 'haus_teilung', { 'line-color': '#1c1c1c', 'line-width': ['interpolate', ['linear'], ['zoom'], 14, 0.4, 20, 1.4] }),
-      line('ausgang', 'ausgang', { 'line-color': '#000000', 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1.5, 16, 3, 20, 5] }),
+      { ...gleich('hecke'), filter: is('gruen_innen') },
+      gleich('haus'), gleich('haus-rand'), gleich('haus-teilung'),
+      // Umriss des heutigen Projektbereichs wie der Geltungsbereich in Ready2Use: schwarz gestrichelt
+      { ...line('ausgang', 'ausgang', { 'line-color': '#000000', 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 2, 16, 4, 20, 6], 'line-dasharray': [3, 1.5] }) },
     ];
   };
 
