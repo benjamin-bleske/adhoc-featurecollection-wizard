@@ -92,7 +92,7 @@ const Publish = (() => {
       metadata: {
         adhoc: { projektbereich: pbId, styles: FILES },
         carmaConf: { ...(ds.length && { dynamicStyling: ds }), ...zoomTool(bounds),
-          layerInfo: { title: g.title, description: [...(g.vorspann ? [g.vorspann] : []), `Projektbereich ${pbId}, gemeinsam veröffentlicht mit allen Planungsphase-Styles.`, ...(g.description ? [g.description] : []), ...Fachdaten.describe(ids), ...(hatBild ? [`Bilder in der Infobox: ${Schraegbild.QUELLE}.`] : [])].join('\n'), links, keywords } },
+          layerInfo: { title: g.title, description: [...(g.vorspann ? [g.vorspann, UMBRUCH] : []), `Projektbereich ${pbId}, gemeinsam veröffentlicht mit allen Planungsphase-Styles.`, ...(g.description ? [g.description] : []), ...Fachdaten.describe(ids), ...(hatBild ? [`Bilder in der Infobox: ${Schraegbild.QUELLE}.`] : [])].join('\n'), links, keywords } },
       },
       sources: { ...fd.sources, adhoc: { type: 'geojson', data: fcFor(mitBild, ['info_' + gid], pbId) } },
       layers: [
@@ -103,23 +103,27 @@ const Publish = (() => {
   }
 
   // Infobox für Objekte des Entwurfs (Features mit `kind`); Header zeigt die gewählte Ebene
-  const ENTWURF_INFOBOX = "function createInfoBoxInfo(p){ var n = { gruen: 'Grünfläche', haus: p.titel, wind: 'Windfeld (simuliert)', hitze: 'Hitzeinsel (simuliert)' }; return { header: 'Geltungsbereich und Entwurf', headerColor: '#5d7430', title: n[p.kind] || 'Entwurf', additionalInfo: p.text || '' }; }";
+  const ENTWURF_INFOBOX = "function createInfoBoxInfo(p){ var n = { gruen: 'Grünfläche', haus: p.titel, wind_ist: 'IST-Windfeld (erfunden)', temp_ist: 'IST-Temperatur (erfunden)', wind_soll: 'SOLL-Windfeld (erfunden)', temp_soll: 'SOLL-Temperatur (erfunden)' }; return { header: 'Geltungsbereich und Entwurf', headerColor: '#5d7430', title: n[p.kind] || 'Entwurf', additionalInfo: p.text || '' }; }";
 
-  const READY2USE_VORSPANN = 'In diesem Schritt werden entweder Architekturentwürfe von Investoren übernommen oder alternativ der Entwurf, der in P0: Erschließung erstellt wurde. Beide Entwürfe können anschließend in Palm4U übergeben werden und simuliert werden.';
+  // das Geoportal zeigt den Abstract als HTML: nur so entsteht ein sichtbarer Absatz zwischen vorgegebenem und erzeugtem Text
+  const UMBRUCH = '<br/><br/>';
+  const READY2USE_VORSPANN = 'In diesem Schritt werden die TwinFlows gestartet, die ermöglichen, entweder Architekturentwürfe oder alternativ den eigenen Entwurf aus Planungsphase 0: Erschließung zu kommentieren. Hierzu werden zur Unterstützung PALM-Simulationen der IST-Situation eingeblendet und PALM-Simulationen der SOLL-Situation eingeblendet.';
 
   // Style "Planungsphase 1: Ready2Use": Geltungsbereich (Geometrie des Projektbereichs, schwarz gestrichelt) und der daraus berechnete Entwurf
-  // (js/entwurf.js). Im Dropdown des Layer-Buttons: "Geltungsbereich" (nur Umriss), "Geltungsbereich und Entwurf",
-  // dazu zwei erfundene Simulationsbilder (js/simulation.js): Windfeld und Hitzeinsel.
+  // (js/entwurf.js). Im Dropdown des Layer-Buttons: "Geltungsbereich" (nur Umriss) und "Geltungsbereich und Entwurf",
+  // jeweils gefolgt von Windfeld und Temperatur (IST bzw. SOLL, erfundene Bilder aus js/simulation.js).
   function ready2useStyle(fc, bounds, pbId, design) {
     const title = TITLES.ready2use;
     const versteckt = l => ({ ...l, layout: { ...l.layout, visibility: 'none' } }); // Standard: nur Geltungsbereich
-    const gruppen = { entwurf: Entwurf.layers('entwurf'), wind: Simulation.windLayers('simulation'), hitze: Simulation.hitzeLayers('simulation') };
+    const gruppen = { entwurf: Entwurf.layers('entwurf'), ...Object.fromEntries(Simulation.KINDS.map(k => [k, Simulation.layers('simulation', k)])) };
     const option = (id, titel, an) => ({ id, title: titel, ...Object.fromEntries(Object.keys(gruppen).map(g => [`vis_${g}`, an.includes(g) ? 'visible' : 'none'])) });
     const options = [
       option('geltungsbereich', 'Geltungsbereich', []),
+      option('ist_windfeld', 'PALM-4U IST-Windfeld', ['wind_ist']),
+      option('ist_temperatur', 'PALM-4U IST-Temperatur', ['temp_ist']),
       option('geltungsbereich_entwurf', 'Geltungsbereich und Entwurf', ['entwurf']),
-      option('windfeld', 'Windfeld (simuliert)', ['entwurf', 'wind']),
-      option('hitzeinsel', 'Hitzeinsel (simuliert)', ['entwurf', 'hitze']),
+      option('soll_windfeld', 'PALM-4U SOLL-Windfeld', ['entwurf', 'wind_soll']),
+      option('soll_temperatur', 'PALM-4U SOLL-Temperatur', ['entwurf', 'temp_soll']),
     ];
     const geltung = Fachdaten.infoboxMapping([], { title: 'Geltungsbereich', intro: READY2USE_TEXT });
     // eine Funktion für beide Objektarten: Entwurfs-Features tragen `kind`, der Geltungsbereich nicht
@@ -133,7 +137,7 @@ const Publish = (() => {
         carmaConf: { ...zoomTool(bounds),
           dynamicStyling: [{ type: 'list', label: 'Ebene', default: 'geltungsbereich', showIcon: false, options,
             targets: Object.fromEntries(Object.entries(gruppen).map(([g, ls]) => [`vis_${g}`, ls.map(l => `layers.${l.id}.layout.visibility`)])) }],
-          layerInfo: { title, description: [READY2USE_VORSPANN, `Geltungsbereich zum Projektbereich ${pbId} (gleiche Geometrie wie der Projektbereich). Ebene „Geltungsbereich und Entwurf“: Schema mit einem Haus in der Mitte, die übrige Fläche ist grün (js/entwurf.js).`, 'Die Ebenen „Windfeld“ und „Hitzeinsel“ sind erfundene Beispielbilder (simuliert), keine Ergebnisse aus PALM-4U oder einer anderen Simulation.'].join('\n'),
+          layerInfo: { title, description: [READY2USE_VORSPANN, UMBRUCH, `Geltungsbereich zum Projektbereich ${pbId} (gleiche Geometrie wie der Projektbereich). Ebene „Geltungsbereich und Entwurf“: Schema mit einem Haus in der Mitte, die übrige Fläche ist grün (js/entwurf.js).`, 'Die IST- und SOLL-Ebenen zu Windfeld und Temperatur sind erfundene Beispielbilder, keine Ergebnisse aus PALM-4U oder einer anderen Simulation.'].join('\n'),
             links: siblings('ready2use'), keywords: ['adhoc', pbId, `carmaconf://infoBoxMapping:${infobox}`] } },
       },
       sources: { adhoc: { type: 'geojson', data: fcFor(fc, [], pbId) }, entwurf: { type: 'geojson', data: design }, simulation: { type: 'geojson', data: Simulation.build(fc, design) } },
@@ -297,7 +301,7 @@ const Publish = (() => {
       [FILES.planungsrecht]: JSON.stringify(styles.planungsrecht, null, 2),
       [FILES.fachkonzepte]: JSON.stringify(styles.fachkonzepte, null, 2),
       [FILES.erschliessung]: JSON.stringify(styles.erschliessung, null, 2),
-      [FILES.ready2use]: JSON.stringify(styles.ready2use, null, 2),
+      [FILES.ready2use]: JSON.stringify(styles.ready2use),
       [FILES.ready2hack]: JSON.stringify(styles.ready2hack, null, 2),
       [FILES.vision]: JSON.stringify(styles.vision, null, 2),
       [FILES.visiongeo]: JSON.stringify({ type: 'FeatureCollection', projektbereich_id: id, features: [...vision.area.features, ...vision.design.features] }, null, 2),
